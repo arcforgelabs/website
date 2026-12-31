@@ -1,0 +1,79 @@
+                    <!-- Enquiry form: posts JSON to POST /enquiry (the Cloudflare Worker; form_intake.py locally). Keep the honeypot, timestamp and routing fields. -->
+                    <div id="form-success" class="oc-status hidden" role="status">
+                        <p>Message sent.</p>
+                        <span>We'll respond within 24 hours.</span>
+                    </div>
+                    <div id="form-error" class="oc-status oc-status--error hidden" role="alert">
+                        <p>Something went wrong.</p>
+                        <span>Please email us at <a href="mailto:hello@arcforge.au">hello@arcforge.au</a>.</span>
+                    </div>
+                    <form action="/enquiry" method="POST" class="oc-form" data-testid="contact-form" data-enquiry-form>
+                        <div class="oc-honeypot" aria-hidden="true">
+                            <input type="text" name="website" tabindex="-1" autocomplete="off">
+                        </div>
+                        <input type="hidden" name="_timestamp" id="form-timestamp" value="">
+                        <input type="hidden" name="offer" id="form-offer" value="openclaw">
+                        <input type="hidden" name="package" id="form-package" value="">
+                        <input type="hidden" name="source_path" id="form-source-path" value="/message">
+                        <input type="hidden" name="subject" id="form-subject" value="Message enquiry">
+                        <div class="oc-field">
+                            <label for="name">Name <span>*</span></label>
+                            <input class="oc-input" type="text" id="name" name="name" required autocomplete="name" placeholder="Your name" data-testid="contact-name-input">
+                        </div>
+                        <div class="oc-field">
+                            <label for="email">Email <span>*</span></label>
+                            <input class="oc-input" type="email" id="email" name="email" required autocomplete="email" placeholder="you@example.com" data-testid="contact-email-input">
+                        </div>
+                        <div class="oc-field">
+                            <label for="topic">Topic <span>*</span></label>
+                            <select class="oc-input" id="topic" name="topic" required data-testid="contact-topic-select">
+                                <option value="Sales">Sales</option>
+                                <option value="Support">Support</option>
+                                <option value="Other" selected>Other</option>
+                            </select>
+                        </div>
+                        <div class="oc-field">
+                            <label for="message">Message <span>*</span></label>
+                            <textarea class="oc-input" id="message" name="message" rows="5" required placeholder="What can we help with?" data-testid="contact-message-input"></textarea>
+                        </div>
+                        <button type="submit" class="oc-button" data-testid="contact-submit-button" data-enquiry-submit>Send message</button>
+                    </form>
+                    <script>
+                    (function () {
+                        var form = document.querySelector('[data-enquiry-form]');
+                        if (!form) return;
+                        var params = new URLSearchParams(window.location.search);
+                        var ts = document.getElementById('form-timestamp');
+                        if (ts) ts.value = Date.now().toString();
+                        var offer = params.get('offer');
+                        var pkg = params.get('package');
+                        if (offer) document.getElementById('form-offer').value = offer;
+                        if (pkg) document.getElementById('form-package').value = pkg;
+                        document.getElementById('form-source-path').value = window.location.pathname + window.location.search;
+                        var topicByParam = { sales: 'Sales', openclaw: 'Sales', agents: 'Sales', business: 'Sales', support: 'Support', other: 'Other' };
+                        var topic = topicByParam[(params.get('topic') || '').toLowerCase()];
+                        if (!topic && offer) topic = 'Sales';
+                        if (topic) document.getElementById('topic').value = topic;
+
+                        var ok = document.getElementById('form-success');
+                        var err = document.getElementById('form-error');
+                        var btn = form.querySelector('[data-enquiry-submit]');
+                        form.addEventListener('submit', function (event) {
+                            event.preventDefault();
+                            ok.classList.add('hidden');
+                            err.classList.add('hidden');
+                            var data = {};
+                            new FormData(form).forEach(function (value, key) { data[key] = value; });
+                            ['utm_source', 'utm_medium', 'utm_campaign', 'ref'].forEach(function (k) { if (params.get(k)) data[k] = params.get(k); });
+                            btn.disabled = true;
+                            fetch('/enquiry', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+                                .then(function (res) {
+                                    if (!res.ok) throw new Error(res.status);
+                                    ok.classList.remove('hidden');
+                                    form.classList.add('hidden');
+                                })
+                                .catch(function () { err.classList.remove('hidden'); })
+                                .then(function () { btn.disabled = false; });
+                        });
+                    })();
+                    </script>

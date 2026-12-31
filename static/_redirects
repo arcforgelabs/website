@@ -1,0 +1,29 @@
+# Redirects for the Cloudflare Worker (platform tofu/website reads this file from the site bucket).
+# test.sh checks the redirects it relies on.
+/login https://platform.arcforge.au/ 302
+/signin https://platform.arcforge.au/ 302
+/sign-in https://platform.arcforge.au/ 302
+/agents / 301
+/welcome / 301
+/openclaw/hosting / 301
+/openclaw/pricing / 301
+/openclaw / 301
+/openclaw-hosting / 301
+/openclaw-pricing / 301
+/third-party-notices /legal 301
+/acceptable-use /legal/use 301
+/dpa /legal/dpa 301
+/subprocessors /legal/subprocessors 301
+/privacy-choices /legal/choices 301
+/websites / 301
+/developer / 301
+/field / 301
+/news / 301
+/work / 301
+/work/gulfview-dental / 301
+/work/mara-ellison-legal / 301
+/work/alder-quay-legal / 301
+/download / 301
+/download/dictate / 301
+/privacy/dictate /privacy 301
+/legal/notices /legal 301

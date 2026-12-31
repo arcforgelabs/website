@@ -1,0 +1,66 @@
+name: Website
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      publish_sha:
+        description: "Leave blank for testing. Enter the full reviewed master SHA to request publication."
+        type: string
+        required: false
+permissions:
+  contents: read
+jobs:
+  website:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - run: bash scripts/check-clean-build.sh
+      - run: python3 build.py --minify
+      - run: bash test.sh
+      - name: Test the upload and read back every file on localhost
+        run: bash scripts/test-upload.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: site
+          path: dist/
+          retention-days: 1
+          if-no-files-found: error
+  arm64:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - run: test "$(uname -m)" = aarch64 && bash scripts/check-clean-build.sh
+  publish:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.publish_sha == github.sha
+    needs: [website, arm64]
+    permissions:
+      contents: read
+      actions: read
+    environment: production
+    concurrency: website-production
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - name: Retrieve the tested site and verify the release revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh api repos/$GITHUB_REPOSITORY/commits/master --jq .sha)" = "$GITHUB_SHA"
+          gh run download "$GITHUB_RUN_ID" -n site -D dist
+      - name: Publish to Cloudflare and check file contents
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.WEBSITE_R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.WEBSITE_R2_SECRET_ACCESS_KEY }}
+          ENDPOINT: ${{ secrets.WEBSITE_R2_ENDPOINT }}
+        run: bash scripts/upload.sh production

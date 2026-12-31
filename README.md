@@ -1,0 +1,24 @@
+# Arc Forge website
+
+The public site for [Arc Forge](https://arcforge.au). This repository starts with a clean source snapshot. It contains the site, its build inputs and tests. Customer records, hosting infrastructure, account details and internal research stay outside it.
+
+## Local build
+
+On Linux with Python 3, curl and Bash, run these commands from the repository root. The first build installs the pinned Tailwind CLI in your home directory.
+
+```sh
+bash scripts/check-clean-build.sh
+python3 build.py --minify
+bash test.sh
+python3 serve.py
+```
+
+Edit pages under src/pages and shared HTML under src/partials. The legal pages are generated. Change them in the approved legal source and export the matching HTML and manifest together.
+
+## Delivery
+
+Open a pull request. CI runs the site checks, builds on Linux x64 and ARM64, scans for secrets and uploads the built files to an isolated S3 test service. The test reads every file back and checks its SHA-256. Pull requests have no production upload step.
+
+A merge runs checks without publishing. To publish a reviewed version, run Website on master and enter the full current commit ID. The production job waits for approval. It checks the current master again before uploading to the existing Cloudflare R2 site bucket. It writes assets before HTML and never deletes unrelated objects. Check both the upload receipt and the live pages.
+
+For rollback, revert the change through a pull request and release the reviewed revert. Review newly added routes separately because the uploader never deletes files.

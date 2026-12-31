@@ -1,0 +1,35 @@
+User-agent: *
+Allow: /
+
+# Retired marketing routes (archived in repo, not deployed)
+Disallow: /website
+Disallow: /business
+Disallow: /software
+Disallow: /enterprise
+Disallow: /welcome
+Disallow: /status
+Disallow: /book
+
+# AI search crawlers
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+Sitemap: https://arcforge.au/sitemap.xml
