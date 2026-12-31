@@ -19,6 +19,10 @@ Edit pages under src/pages and shared HTML under src/partials. The legal pages a
 
 Open a pull request. CI runs the site checks, builds on Linux x64 and ARM64, scans for secrets and uploads the built files to an isolated S3 test service. The test reads every file back and checks its SHA-256. Pull requests have no production upload step.
 
-A merge runs checks without publishing. To publish a reviewed version, run Website on master and enter the full current commit ID. The production job waits for approval. It checks the current master again before uploading to the existing Cloudflare R2 site bucket. It writes assets before HTML and never deletes unrelated objects. Check both the upload receipt and the live pages.
+A merge runs checks without publishing. CI downloads the actual release, verifies it against the build and uses it for the test upload.
+
+To check Cloudflare without publishing, run Website on master with an empty commit field. Approve the read-only job. It checks the existing homepage in R2 and skips the upload. This confirms read access only.
+
+To publish a reviewed version, run Website on master and enter the full current commit ID. The production job waits for approval. It checks the current master again before uploading to the existing Cloudflare R2 site bucket. It writes assets before HTML and never deletes unrelated objects. Check both the upload receipt and the live pages.
 
 For rollback, revert the change through a pull request and release the reviewed revert. Review newly added routes separately because the uploader never deletes files.
