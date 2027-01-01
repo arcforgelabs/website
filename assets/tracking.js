@@ -39,6 +39,7 @@
   const analytics = panel.querySelector('[name="analytics"]');
   const marketing = panel.querySelector('[name="marketing"]');
   const message = panel.querySelector('[role="status"]');
+  let drawerReady = false;
   if (details) {
     // Keep the published explanations in the page when JavaScript is off.
     const prose = details.querySelector(".oc-prose");
@@ -61,13 +62,17 @@
     }
   } else {
     panel.classList.add("af-drawer");
-    if (document.readyState !== "complete") {
-      panel.classList.add("af-waiting");
-      window.addEventListener("load", () => panel.classList.remove("af-waiting"), { once: true });
-    }
+    panel.hidden = true;
     document.body.append(panel);
+    // Give the page time to paint before starting the entrance.
+    const reveal = () => setTimeout(() => requestAnimationFrame(() => {
+      drawerReady = true;
+      display();
+    }), 180);
+    if (document.readyState === "complete") reveal();
+    else window.addEventListener("load", reveal, { once: true });
     // Dismiss for this page only. Closing makes no choice.
-    panel.querySelector(".af-dismiss").addEventListener("click", () => { panel.hidden = true; });
+    panel.querySelector(".af-dismiss").addEventListener("click", () => showDrawer(false));
     // Keep focused links above the overlay without changing page layout.
     if (typeof ResizeObserver !== "undefined") new ResizeObserver(() => {
       const height = panel.offsetHeight;
@@ -75,8 +80,37 @@
       document.documentElement.style.setProperty("--af-drawer-space", reserve ? (height + 12) + "px" : "0px");
     }).observe(panel);
     document.addEventListener("keydown", event => {
-      if (event.key === "Escape" && !panel.hidden) panel.hidden = true;
+      if (event.key === "Escape") showDrawer(false);
     });
+  }
+
+  let motion;
+  function showDrawer(visible) {
+    if (!drawerReady) return;
+    if (visible === (!panel.hidden && !panel.inert)) return;
+    // Start from the current frame if a choice interrupts the entrance.
+    const below = { opacity: 0, transform: "translateY(100%)" };
+    const resting = { opacity: 1, transform: "translateY(0)" };
+    const style = getComputedStyle(panel);
+    const start = panel.hidden ? below : { opacity: style.opacity, transform: style.transform };
+    motion?.cancel();
+    panel.inert = !visible;
+    if (!panel.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      panel.hidden = !visible;
+      return;
+    }
+    panel.hidden = false;
+    motion = panel.animate([start, visible ? resting : below], {
+      fill: "forwards",
+      duration: visible ? 380 : 260,
+      easing: visible ? "cubic-bezier(.2,.8,.25,1)" : "cubic-bezier(.4,0,.6,1)"
+    });
+    motion.onfinish = event => {
+      if (motion !== event.target) return;
+      panel.hidden = !visible;
+      motion.cancel();
+      motion = null;
+    };
   }
 
   // Only this browser's current, unexpired choice can enable optional data.
@@ -116,7 +150,7 @@
     if (!current.marketing) clearCampaign();
     const value = saved();
     const review = Object.keys(notices).some(key => needsReview(value, key));
-    panel.hidden = !details && (gpc() || (!!value && !value.pending && !blocked && !review));
+    showDrawer(!gpc() && Boolean(!value || value.pending || blocked || review));
     if (gpc()) {
       for (const input of panel.querySelectorAll("input,button")) input.disabled = true;
       message.textContent = "Your browser sends Global Privacy Control. Both settings are off.";
@@ -186,7 +220,7 @@
       if ((a || m) && (!result.id || result.revision !== revision)) throw new Error();
       localStorage.setItem(preferenceStore, JSON.stringify({ ...result, notices }));
       blocked = false;
-      message.textContent = "Your choices are saved.";
+      if (details) message.textContent = "Your choices are saved.";
       display();
       visit();
     } catch (error) {
@@ -195,7 +229,7 @@
         else if (localStorage.getItem(preferenceStore) !== pending && saved()?.id === id) localStorage.removeItem(preferenceStore);
       } catch { /* This page remains blocked when browser storage is unavailable. */ }
       display();
-      panel.hidden = false;
+      showDrawer(true);
       message.textContent = "Optional tracking is off on this page. We could not save your changes. Please try again.";
     } finally {
       saving = false;

@@ -841,7 +841,6 @@ body:has(#booking[open]){overflow:hidden}
  border:0;color:var(--ink);
  padding-block:calc(var(--y) + 6px) calc(var(--end) + 6px);
 }
-.af-drawer.af-waiting { display: none; }
 .af-drawer h2 { font-size: 17px; line-height: 1.25; margin: 0; letter-spacing: -.025em; }
 .af-drawer .af-intro { flex: 1; }
 .af-drawer .af-actions { margin: 0; grid-template-columns: repeat(2,minmax(0,1fr)); }
@@ -893,13 +892,12 @@ body:has(#booking[open]){overflow:hidden}
 .af-drawer [role="status"] { flex-basis: 100%; margin: 0; order: 2; }
 html:has(.af-drawer) { scroll-padding-bottom: var(--af-drawer-space, 0px); }
 @media (prefers-reduced-motion: no-preference) {
-  .af-drawer { animation: af-slide-up 300ms cubic-bezier(.22, 1, .36, 1) backwards; }
-  @keyframes af-slide-up { from { transform: translateY(calc(100% + 8px)); } }
+  .af-drawer { transition: opacity 220ms ease, visibility 220ms ease; }
 }
 @media (max-height: 450px), (max-width: 300px) {
-  .af-drawer { max-height: 75dvh; overflow-y: auto; animation: none; }
+  .af-drawer { max-height: 75dvh; overflow-y: auto; }
 }
-body:has(form :is(input,textarea,select):focus) .af-drawer { visibility: hidden; }
+body:has(form :is(input,textarea,select):focus) .af-drawer { opacity: 0; visibility: hidden; }
 
 /* One booking action on the homepage. Keep the example below it. */
 .home-page .oc-header-cta { display: none; }
