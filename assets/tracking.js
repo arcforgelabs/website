@@ -31,10 +31,10 @@
       <button type="button" data-pick="custom">Save choices</button>
     </div>
     <p role="status"></p>` : `
-    <button type="button" class="af-dismiss" aria-label="Close privacy settings">×</button>
     <div class="af-intro"><h2>Privacy settings</h2></div>
     <a class="af-settings" href="/legal/choices#privacy-details">Privacy details</a>
     <div class="af-actions"><button type="button" data-pick="no">Reject optional</button><button type="button" data-pick="yes">Accept all</button></div>
+    <button type="button" class="af-dismiss" aria-label="Close privacy settings">×</button>
     <p role="status"></p>`;
   const analytics = panel.querySelector('[name="analytics"]');
   const marketing = panel.querySelector('[name="marketing"]');
