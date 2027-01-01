@@ -17,13 +17,21 @@
 
     <!-- @include site-head.html -->
 </head>
-<body>
+<body class="home-page">
     <!-- @include site-header.html -->
 
     <main id="main">
-        <section class="bench city">
+        <section class="home-intro" aria-labelledby="home-title">
+            <div class="oc-shell">
+                <h1 id="home-title">Still doing <span>admin</span> <em>at 9pm?</em></h1>
+                <p>Our AI assistant turns customer emails into job sheets and drafts replies for you to check.</p>
+                <a class="oc-button" aria-haspopup="dialog" id="call" href="https://cal.com/arcforge/free-call" target="_blank" rel="noopener">Book a free call</a>
+            </div>
+        </section>
+
+        <section class="bench city" aria-labelledby="demo-heading">
  <div class="oc-shell spread">
- <div class="lead"><p class="kicker">AI assistants for Adelaide businesses</p><h1>One email. <em>Job sheet done.</em></h1></div>
+ <div class="lead"><p class="kicker">AI assistants for Adelaide businesses</p><h2 id="demo-heading">One email. <em>Job sheet done.</em></h2></div>
  <figure class="job">
  <figcaption><span class="before">What’s missing from this email?</span><span class="after">Your reply is ready to check</span></figcaption>
  <svg viewBox="0 0 420 318" aria-hidden="true" class="drawing">
@@ -44,9 +52,7 @@
  <div aria-live="polite"><p class="before">“Our gate won’t shut. We’re in Norwood. Can you come Friday?”</p><p class="after">“Can you send your address and a photo of the latch? I’ll check Friday.”</p></div>
  <button type="button" class="try" aria-pressed="false"><span class="before">Draft my reply &nbsp; →</span><span class="after">↶ &nbsp; Try again</span></button>
  </figure>
- <div class="go">
- <a class="oc-button" aria-haspopup="dialog" id="call" href="https://cal.com/arcforge/free-call" target="_blank" rel="noopener">Book a free call</a>
- </div></div></section>
+ </div></section>
  <section class="short-note oc-shell">
  <p>I’ll connect your email and chat. Your assistant writes up the job. You decide what gets sent.</p><a href="/adelaide-hills">Try the Hills fencing quote →</a>
  </section>
