@@ -234,7 +234,7 @@ def cache_bust_asset_links():
         ("tracking.js", TRACKING_OUTPUT, "tracking.js"),
     ]
     # Site assets (copied from assets/site/).
-    for filename in ("oc-theme.css", "site.css", "site.js", "lobster-art.js"):
+    for filename in ("oc-theme.css", "site.css", "site.js", "lobster-art.js", "bench.js"):
         path = os.path.join(DIST_DIR, "assets", "site", filename)
         if os.path.isfile(path):
             attribute = "href" if filename.endswith(".css") else "src"

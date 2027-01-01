@@ -2,6 +2,13 @@
   "use strict";
   const preferenceStore = "arcforge_privacy_v1";
   const revision = "2027.1.1";
+  // The Worker revision is the API contract. Reconfirm only a changed purpose.
+  const originalNotice = "2027.1.1";
+  const notices = { analytics: originalNotice, marketing: "2027.1.3" };
+  function needsReview(value, purpose) {
+    return value?.[purpose] === true &&
+      (value.notices?.[purpose] ?? originalNotice) !== notices[purpose];
+  }
   const gpc = () => navigator.globalPrivacyControl === true;
   const off = { analytics: false, marketing: false };
   const fields = ["utm_source", "utm_medium", "utm_campaign", "ref"];
@@ -26,8 +33,8 @@
     </div>
     <a href="/legal/choices#privacy-details">Privacy details</a>
     <p role="status"></p>` : `
-    <div class="af-intro"><h2>Privacy settings</h2><p>Allow visit counts and save campaign codes with forms?</p></div>
-    <a class="af-settings" href="/legal/choices#privacy-details">Settings</a>
+    <div class="af-intro"><h2>Privacy settings</h2></div>
+    <a class="af-settings" href="/legal/choices#privacy-details">Privacy details</a>
     <div class="af-actions"><button type="button" data-pick="no">Reject optional</button><button type="button" data-pick="yes">Accept all</button></div>
     <p role="status"></p>`;
   const analytics = panel.querySelector('[name="analytics"]');
@@ -63,7 +70,12 @@
   function active() {
     if (blocked) return off;
     const value = saved();
-    return !gpc() && value?.id && !value.pending ? value : off;
+    if (gpc() || !value?.id || value.pending) return off;
+    return {
+      id: value.id,
+      analytics: value.analytics === true && !needsReview(value, "analytics"),
+      marketing: value.marketing === true && !needsReview(value, "marketing")
+    };
   }
   function clearCampaign() {
     try {
@@ -79,7 +91,9 @@
       marketing.checked = !!current.marketing;
     }
     if (!current.marketing) clearCampaign();
-    panel.hidden = !details && ((!!saved() && !saved()?.pending && !blocked) || gpc());
+    const value = saved();
+    const review = Object.keys(notices).some(key => needsReview(value, key));
+    panel.hidden = !details && (gpc() || (!!value && !value.pending && !blocked && !review));
     if (gpc()) {
       for (const input of panel.querySelectorAll("input,button")) input.disabled = true;
       message.textContent = "Your browser sends Global Privacy Control. Both settings are off.";
@@ -119,11 +133,13 @@
     }
     return headers;
   };
+  // Only send paths accepted by the website Worker.
+  const countedPaths = new Set(["/", "/pricing", "/message", "/setup", "/legal", "/privacy", "/terms", "/legal/choices"]);
   let counted = false;
   function visit() {
     const current = active();
     campaign(current);
-    if (current.analytics && !counted) {
+    if (current.analytics && !counted && countedPaths.has(location.pathname)) {
       counted = true;
       post("/privacy/view", { id: current.id, path: location.pathname }).catch(() => {});
     }
@@ -145,7 +161,7 @@
         await post("/privacy/choices", { id, analytics: a, marketing: m });
       if (localStorage.getItem(preferenceStore) !== pending) return;
       if ((a || m) && (!result.id || result.revision !== revision)) throw new Error();
-      localStorage.setItem(preferenceStore, JSON.stringify(result));
+      localStorage.setItem(preferenceStore, JSON.stringify({ ...result, notices }));
       blocked = false;
       message.textContent = "Your choices are saved.";
       display();

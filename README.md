@@ -13,6 +13,12 @@ Use only approved Arc Forge graphics. The matching patterns are dots, fine strai
 **09 Centre line** was the runner-up. It places the heading between two fine lines with orange plus signs.
 Keep it as a reference only.
 
+## Privacy settings
+
+Keep the bottom bar wording stable. Publish the purpose and retention details in the legal release. When a changed purpose needs fresh permission, update only that entry in `notices` in assets/tracking.js. Use a new year.month.release number. Do not change the Worker API revision for a wording update.
+
+A returning browser pauses an outdated opt-in and shows the bar again. Other current choices continue. A refusal stays off. Test old, current, expired and refused choices, Global Privacy Control and failed saves before release. New tracking on the server needs separate enforcement there. Browser preferences do not record agreement to service terms.
+
 ## Local build
 
 On Linux with Python 3, curl and Bash, run these commands from the repository root. The first build installs the pinned Tailwind CLI in your home directory.

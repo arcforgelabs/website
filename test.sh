@@ -19,7 +19,7 @@ if [ ! -d "$DIST" ]; then
     exit 1
 fi
 
-PAGES="404 index media product pricing setup contact message legal privacy terms legal/use legal/dpa legal/subprocessors legal/choices login company"
+PAGES="404 index media adelaide-hills product pricing setup contact message legal privacy terms legal/use legal/dpa legal/subprocessors legal/choices login company"
 REMOVED_PAGES="welcome software business website agents-matrix variant-a variant-b variant-c websites developer field news agents openclaw/hosting openclaw/pricing work/index work/gulfview-dental work/mara-ellison-legal work/alder-quay-legal"
 
 for page in $PAGES; do
@@ -109,7 +109,7 @@ echo ""
 echo "[Site]"
 
 # The site pages share the OpenClaw-styled head, header and footer partials.
-SITE_PAGES="index product pricing company contact message login 404 legal terms privacy legal/use legal/dpa legal/subprocessors legal/choices"
+SITE_PAGES="index adelaide-hills product pricing company contact message login 404 legal terms privacy legal/use legal/dpa legal/subprocessors legal/choices"
 
 for partial in site-head.html site-header.html site-footer.html site-enquiry-form.html; do
     if [ -f "src/partials/$partial" ]; then
@@ -119,7 +119,7 @@ for partial in site-head.html site-header.html site-footer.html site-enquiry-for
     fi
 done
 
-for asset in oc-theme.css site.css site.js lobster-art.js af-mark-ink.svg af-mark-paper.svg; do
+for asset in bench.js oc-theme.css site.css site.js lobster-art.js af-mark-ink.svg af-mark-paper.svg; do
     if [ -f "$DIST/assets/site/$asset" ]; then
         pass "Site asset built: $asset"
     else
@@ -153,7 +153,7 @@ for page in $SITE_PAGES; do
     fi
 done
 
-for text in "Your own AI agent." "We keep it running." "Sign up" "How it works" "Good to know."; do
+for text in "One email." "Job sheet done." "Draft my reply" "Sign up" "Book a free call"; do
     if grep -qF "$text" "$DIST/index.html"; then
         pass "Homepage contains: $text"
     else
@@ -184,16 +184,34 @@ for page in $SITE_PAGES; do
     fi
 done
 
-if grep -q 'rel="canonical" href="https://arcforge.au/"' "$DIST/index.html" && grep -q '<title>Managed AI agents for business | Arc Forge</title>' "$DIST/index.html"; then
-    pass "Homepage leads with managed AI agents"
+for page in index adelaide-hills; do
+    url=https://arcforge.au/
+    title="AI assistants for small businesses in Adelaide | Arc Forge"
+    if [ "$page" = adelaide-hills ]; then
+        url=https://arcforge.au/adelaide-hills
+        title="AI for Adelaide Hills trades | Preparing a fencing quote | Arc Forge"
+    fi
+    if grep -Fq "rel=\"canonical\" href=\"$url\"" "$DIST/$page.html" && grep -Fq "<title>$title</title>" "$DIST/$page.html" && grep -Fq "<loc>$url</loc>" "$DIST/sitemap.xml"; then
+        pass "$page search title, canonical URL and sitemap"
+    else
+        fail "$page has inconsistent search metadata"
+    fi
+    if grep -Fq 'class="try"' "$DIST/$page.html" && grep -Fq '/assets/site/bench.js' "$DIST/$page.html" && grep -Fq '<dialog id="booking"' "$DIST/$page.html" && grep -Fq 'mailto:hello@arcforge.au?subject=Call' "$DIST/$page.html"; then
+        pass "$page includes job demo, calendar and callback"
+    else
+        fail "$page missing job demo or booking fallback"
+    fi
+    main_copy=$(sed -n '/<main id="main">/,/<\/main>/p' "$DIST/$page.html")
+    if printf '%s' "$main_copy" | grep -F 'class="oc-button"' | grep -Fq 'id="call" href="https://cal.com/arcforge/free-call"' && [ "$(printf '%s' "$main_copy" | grep -o 'class="oc-button' | wc -l)" -eq 1 ] && ! printf '%s' "$main_copy" | grep -qE 'A\$[0-9]|/pricing'; then
+        pass "$page has one main booking action and no prices"
+    else
+        fail "$page should lead to the Arc Forge free call"
+    fi
+done
+if grep -Fq "calLink:'arcforge/free-call'" "$DIST/assets/site/bench.js" && grep -Fq 'href="/adelaide-hills"' "$DIST/index.html" && grep -Fq 'href="/"' "$DIST/adelaide-hills.html"; then
+    pass "Related local pages and embedded booking route"
 else
-    fail "Homepage should lead with managed AI agents"
-fi
-
-if grep -q 'data-lobster-art' "$DIST/index.html" && grep -q '/assets/site/lobster-art.js' "$DIST/index.html"; then
-    pass "Homepage mounts the lobster art"
-else
-    fail "Homepage missing the lobster art mount or script"
+    fail "Local landing page links or calendar route missing"
 fi
 
 # Self-serve offer (16 Nov 2026): home and pricing send buyers to the console; prices stay labelled as drafts until the lock.
@@ -201,14 +219,6 @@ if grep -q 'href="/message?topic=sales&amp;offer=openclaw"' "$DIST/index.html"; 
     pass "Homepage Let's talk routes to the sales enquiry form"
 else
     fail "Homepage Let's talk should route to /message?topic=sales&offer=openclaw"
-fi
-# The home page asks for one thing: sign up. Plan choices live on /pricing.
-main_home=$(sed -n '/<main id="main">/,/<\/main>/p' "$DIST/index.html")
-home_actions=$(printf '%s' "$main_home" | grep -oE 'class="oc-button[^"]*" href="[^"]*"' | sed 's/.*href=//' | sort -u)
-if [ "$home_actions" = '"https://platform.arcforge.au/"' ] && ! printf '%s' "$main_home" | grep -qE 'A\$[0-9]|/pricing'; then
-    pass "Home page has one action, Sign up, and no prices or plan choices"
-else
-    fail "Home page should have only Sign up buttons and no prices or plan choices (found: $home_actions)"
 fi
 # Samuel, 23 Nov 2026: three cards. Team (A$497 with GST) is the middle card; Enterprise shows no price and books a call.
 if grep -q 'href="/message?topic=sales&amp;offer=team"' "$DIST/pricing.html" \
@@ -388,10 +398,10 @@ fi
 echo ""
 echo "[Retired Routes]"
 
-if grep -rhoE 'href="/[^"#?]*-[^"#?]*"' src/pages src/partials/site-*.html | grep -v '/assets/' | grep -q .; then
-    fail "Live pages link to hyphenated slugs"
+if grep -rhoE 'href="/[^"#?]*-[^"#?]*"' src/pages src/partials/site-*.html | grep -v '/assets/' | grep -vxF 'href="/adelaide-hills"' | grep -q .; then
+    fail "Unexpected hyphenated route outside /adelaide-hills"
 else
-    pass "Live page slugs have no hyphens"
+    pass "Only the Hills landing page uses a hyphenated route"
 fi
 
 for old in /third-party-notices /acceptable-use /openclaw; do
@@ -650,7 +660,7 @@ for loc in "https://arcforge.au/website" "https://arcforge.au/business" "https:/
     fi
 done
 
-if grep -q "OpenClaw agent infrastructure" "$DIST/llms.txt" && grep -q "OpenClaw Enterprise" "$DIST/llms.txt" && ! grep -qE "https://arcforge.au/(developer|openclaw/pricing|openclaw/hosting)|A\\\$67|\{\{" "$DIST/llms.txt"; then
+if grep -Fq "AI assistants for Australian businesses" "$DIST/llms.txt" && grep -Fq "https://arcforge.au/adelaide-hills" "$DIST/llms.txt" && ! grep -qE "https://arcforge.au/(developer|openclaw/pricing|openclaw/hosting)|A\\\$67|\{\{" "$DIST/llms.txt"; then
     pass "llms.txt describes the one offer and live pages"
 else
     fail "llms.txt missing current positioning or page list"
@@ -749,7 +759,7 @@ while IFS= read -r html_file; do
             fail "$page missing stylesheet with current hash"
         fi
     elif grep -q 'assets/site/site.css' "$html_file"; then
-        for site_asset in oc-theme.css site.css site.js lobster-art.js; do
+        for site_asset in oc-theme.css site.css site.js lobster-art.js bench.js; do
             if grep -q "assets/site/$site_asset" "$html_file"; then
                 site_hash=$(md5sum "$DIST/assets/site/$site_asset" | cut -c1-8)
                 if grep -q "/assets/site/$site_asset?v=$site_hash\"" "$html_file"; then
