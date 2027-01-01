@@ -5,24 +5,49 @@
   const gpc = () => navigator.globalPrivacyControl === true;
   const off = { analytics: false, marketing: false };
   const fields = ["utm_source", "utm_medium", "utm_campaign", "ref"];
-  const sw = document.querySelector("[data-privacy-switch]");
-  const status = document.querySelector("[data-privacy-status]");
+  const details = document.getElementById("privacy-details");
   const panel = document.createElement("section");
-  panel.setAttribute("aria-label", "Privacy choices");
-  panel.className = "af-privacy";
-  panel.innerHTML = `
-    <strong>Privacy choices</strong>
-    <p>Optional settings start off. You can use the site either way. We keep your choice for 180 days in this browser. If you opt in, we also save a random code and your settings for 180 days. We remove expired codes during daily cleanup.</p>
-    <label><input type="checkbox" name="analytics"> Analytics · Count visits to our main pages.</label>
-    <label><input type="checkbox" name="marketing"> Marketing · Save the campaign that brought you here with your form submission.</label>
-    <p>These choices do not sign you up for emails. <a href="/privacy">Privacy policy</a></p>
-    <div><button type="button" data-pick="no">Reject all</button><button type="button" data-pick="yes">Accept all</button><button type="button" data-pick="custom">Save choices</button></div>
+  panel.setAttribute("aria-label", "Privacy settings");
+  panel.className = "af-privacy af-corner-frame";
+  panel.innerHTML = details ? `
+    <h2>Privacy settings</h2>
+    <label>
+      <input type="checkbox" name="analytics">
+      <span><strong>Analytics</strong></span>
+    </label>
+    <label>
+      <input type="checkbox" name="marketing">
+      <span><strong>Marketing</strong></span>
+    </label>
+    <div class="af-actions">
+      <button type="button" data-pick="no">Reject optional</button>
+      <button type="button" data-pick="yes">Accept all</button>
+      <button type="button" data-pick="custom">Save choices</button>
+    </div>
+    <a href="/legal/choices#privacy-details">Privacy details</a>
+    <p role="status"></p>` : `
+    <div class="af-intro"><h2>Privacy settings</h2><p>Allow visit counts and save campaign codes with forms?</p></div>
+    <a class="af-settings" href="/legal/choices#privacy-details">Settings</a>
+    <div class="af-actions"><button type="button" data-pick="no">Reject optional</button><button type="button" data-pick="yes">Accept all</button></div>
     <p role="status"></p>`;
   const analytics = panel.querySelector('[name="analytics"]');
   const marketing = panel.querySelector('[name="marketing"]');
   const message = panel.querySelector('[role="status"]');
-  if (sw) sw.parentElement.after(panel);
-  else (document.querySelector("footer") || document.body).prepend(panel);
+  if (details) {
+    details.after(panel);
+  } else {
+    panel.classList.add("af-drawer");
+    document.body.append(panel);
+    // Leave enough room to scroll the last link above the drawer.
+    if (typeof ResizeObserver !== "undefined") new ResizeObserver(() => {
+      const height = panel.offsetHeight;
+      const reserve = height && getComputedStyle(panel).position === "fixed";
+      document.documentElement.style.setProperty("--af-drawer-space", reserve ? (height + 36) + "px" : "0px");
+    }).observe(panel);
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && !panel.hidden) panel.hidden = true;
+    });
+  }
 
   // Only this browser's current, unexpired choice can enable optional data.
   function saved() {
@@ -49,14 +74,12 @@
   }
   function display() {
     const current = active();
-    analytics.checked = !!current.analytics;
-    marketing.checked = !!current.marketing;
-    if (sw) {
-      sw.setAttribute("aria-checked", String(marketing.checked));
-      sw.disabled = gpc();
+    if (details) {
+      analytics.checked = !!current.analytics;
+      marketing.checked = !!current.marketing;
     }
     if (!current.marketing) clearCampaign();
-    panel.hidden = !sw && ((!!saved() && !saved()?.pending && !blocked) || gpc());
+    panel.hidden = !details && ((!!saved() && !saved()?.pending && !blocked) || gpc());
     if (gpc()) {
       for (const input of panel.querySelectorAll("input,button")) input.disabled = true;
       message.textContent = "Your browser sends Global Privacy Control. Both settings are off.";
@@ -136,7 +159,6 @@
       panel.hidden = false;
       message.textContent = "Optional tracking is off on this page. We could not save your changes. Please try again.";
     } finally {
-      if (status) status.textContent = message.textContent;
       saving = false;
     }
   }
@@ -147,9 +169,9 @@
       else save(mode === "yes", mode === "yes");
     });
   }
-  sw?.addEventListener("click", () => save(active().analytics, !active().marketing));
   window.addEventListener("storage", (event) => {
-    if (event.key === preferenceStore && !saving) blocked = false;
+    if (event.key !== preferenceStore && event.key !== null) return;
+    if (!saving) blocked = false;
     display();
   });
   window.addEventListener("pageshow", display);

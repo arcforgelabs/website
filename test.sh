@@ -19,7 +19,7 @@ if [ ! -d "$DIST" ]; then
     exit 1
 fi
 
-PAGES="404 index product pricing setup contact message legal privacy terms legal/use legal/dpa legal/subprocessors legal/choices login company"
+PAGES="404 index media product pricing setup contact message legal privacy terms legal/use legal/dpa legal/subprocessors legal/choices login company"
 REMOVED_PAGES="welcome software business website agents-matrix variant-a variant-b variant-c websites developer field news agents openclaw/hosting openclaw/pricing work/index work/gulfview-dental work/mara-ellison-legal work/alder-quay-legal"
 
 for page in $PAGES; do

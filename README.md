@@ -2,6 +2,17 @@
 
 The public site for [Arc Forge](https://arcforge.au). This repository starts with a clean source snapshot. It contains the site, its build inputs and tests. Customer records, hosting infrastructure, account details and internal research stay outside it.
 
+## Website theme
+
+**02 Corner marks** is the preferred style for a standalone panel, such as Privacy settings.
+Add `af-corner-frame` to the panel. Keep the heading left aligned and leave at least 7px clear around the frame.
+The four orange plus signs sit on a thin square border. Keep them clear of controls.
+Use this detail sparingly. Keep buttons, repeated cards and nested panels plain.
+Use only approved Arc Forge graphics. The matching patterns are dots, fine straight lines and orange plus signs.
+
+**09 Centre line** was the runner-up. It places the heading between two fine lines with orange plus signs.
+Keep it as a reference only.
+
 ## Local build
 
 On Linux with Python 3, curl and Bash, run these commands from the repository root. The first build installs the pinned Tailwind CLI in your home directory.

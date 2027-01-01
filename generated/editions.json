@@ -17,6 +17,13 @@
   ],
   "privacy": [
     {
+      "file": "privacy-1.1.pdf",
+      "version": "1.1",
+      "source": "be26e3c9bcae73c17c71abc60b7af1d8288b90ef22a9218bd6b71d1234c164bb",
+      "markdown": "72ecce3f511dc1448ab3b5efbb5ac04485568a468cba0f0a7d5b2c3e3f7a115f",
+      "pdf": "d6ad375c6224f5129e60783f5514ad20427a11ea8aba68605f022a587d739f95"
+    },
+    {
       "file": "privacy-1.0.pdf",
       "version": "1.0",
       "source": "0ad3ea5dae792816f70a60de843ee3924b6b2a44033f241ba976630f9a6cbf90",
@@ -80,6 +87,13 @@
     }
   ],
   "legal/choices": [
+    {
+      "file": "choices-1.1.pdf",
+      "version": "1.1",
+      "source": "e0f4cf914d3800fdc68fa3bd141cae253223743690177795fba3831d4d0b80fc",
+      "markdown": "0756b21472abc58604ec98237a6a2b48677f03c683ac1402bd8b22babb318e98",
+      "pdf": "a4bd4937320a93f4145bab3084ca6a64997db5049fead02dc7d9c1a396668e45"
+    },
     {
       "file": "choices-1.0.pdf",
       "version": "1.0",

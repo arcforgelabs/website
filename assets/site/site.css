@@ -626,32 +626,135 @@ html { scroll-behavior: smooth; }
 .oc-switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .oc-choice-status { min-height: 1.5em; font-size: 14px; color: var(--muted); }
 
-/* Privacy choices stay in the page flow so they never cover a form. */
+/* 02 Corner marks. Use on selected panels with room for the four marks. */
+.af-corner-frame {
+  position: relative;
+  border: 1px solid color-mix(in srgb, var(--text-strong) 18%, transparent);
+  border-radius: 0;
+}
+.af-corner-frame::before,
+.af-corner-frame::after {
+  content: "";
+  position: absolute;
+  inset-inline: -7px;
+  height: 13px;
+  pointer-events: none;
+  --mark: linear-gradient(#ff5530 0 0);
+  background:
+    var(--mark) left 6px center / 1px 13px no-repeat,
+    var(--mark) left center / 13px 1px no-repeat,
+    var(--mark) right 6px center / 1px 13px no-repeat,
+    var(--mark) right center / 13px 1px no-repeat;
+}
+.af-corner-frame::before { top: -7px; }
+.af-corner-frame::after { bottom: -7px; }
+
+/* Privacy settings on the choices page and in the optional drawer. */
 .af-privacy {
-  max-width: 42rem;
-  margin: 1.5rem auto;
-  padding: 1.25rem;
+  --choice-ink: var(--text-strong);
+  --choice-rule: color-mix(in srgb, var(--choice-ink) 18%, transparent);
+  width: min(43rem, calc(100% - 2rem));
+  margin: 2rem auto;
+  padding: clamp(1.125rem, 4vw, 2rem);
   background: var(--card);
-  color: var(--card-foreground);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  color: var(--text);
   font-size: .9375rem;
   line-height: 1.5;
+  text-align: left;
 }
 .af-privacy[hidden] { display: none; }
-.af-privacy strong { font-size: 1.125rem; }
-.af-privacy label { display: flex; gap: .625rem; align-items: baseline; padding: .375rem 0; }
-.af-privacy input { accent-color: var(--accent); }
-.af-privacy div { display: flex; flex-wrap: wrap; gap: .5rem; }
-.af-privacy button {
-  flex: 1 0 auto;
-  padding: .65rem .8rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  color: var(--text-strong);
-  background: var(--bg);
-  font: inherit;
+.af-privacy h2 {
+  margin: 0 0 .5rem;
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+.af-privacy p { margin: 0; font: inherit; color: inherit; }
+.af-privacy label {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  justify-content: space-between;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--choice-rule);
   cursor: pointer;
 }
-.af-privacy button:hover, .af-privacy button:focus-visible { border-color: var(--accent); }
+.af-privacy label:first-of-type { margin-top: 1.25rem; border-top: 1px solid var(--choice-rule); }
+.af-privacy strong { display: block; font-size: 1rem; color: var(--choice-ink); }
+.af-privacy input {
+  order: 1;
+  flex: none;
+  margin: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: #ff5530;
+  cursor: inherit;
+}
+.af-privacy .af-actions {
+  margin-top: 1.25rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .625rem;
+  margin-bottom: 1rem;
+}
+.af-privacy button {
+  min-height: 46px;
+  padding: .625rem;
+  border: 1px solid color-mix(in srgb, var(--choice-ink) 38%, transparent);
+  border-radius: var(--radius-md);
+  color: var(--choice-ink);
+  background: transparent;
+  font: inherit;
+  font-weight: 550;
+  cursor: pointer;
+}
+.af-privacy button[data-pick="custom"] { background: #ff5530; border-color: #ff5530; color: #120e0b; }
+.af-privacy button:enabled:hover { border-color: var(--choice-ink); }
+.af-privacy :disabled { cursor: not-allowed; opacity: .65; }
+.af-privacy a { color: var(--choice-ink); font-size: .875rem; text-underline-offset: .2em; }
+.af-privacy :focus-visible { outline: 2px solid var(--choice-ink); outline-offset: 3px; }
+.af-privacy [role="status"] { margin-top: 1rem; }
+@media (max-width: 34rem) {
+  .af-privacy .af-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .af-privacy button[data-pick="custom"] { grid-column: 1 / -1; }
+}
 .af-privacy [role="status"]:empty { display: none; }
+
+.af-drawer {
+  position: fixed;
+  z-index: 50;
+  inset: auto 0 max(16px,env(safe-area-inset-bottom));
+  width: min(940px, calc(100% - 32px));
+  margin: auto;
+  padding: 16px 20px;
+  box-shadow: 0 6px 28px #0002;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  font-size: 14px;
+  line-height: 1.45;
+  flex-wrap: wrap;
+}
+.af-drawer h2 { font-size: 17px; line-height: 1.25; margin: 0 0 4px; letter-spacing: -.025em; }
+.af-drawer .af-intro { flex: 1; }
+.af-drawer .af-actions { margin: 0; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.af-drawer button { padding: 9px 15px; min-height: 44px; border-radius: 7px; font-size: 14px; }
+.af-drawer a { text-decoration: underline; text-underline-offset: 3px; }
+.af-drawer .af-settings { display: inline-block; color:var(--text-strong); }
+.af-drawer button:hover { background:color-mix(in srgb, var(--text-strong) 6%, transparent); }
+@media(max-width:850px) {
+  .af-drawer { width:min(470px, calc(100% - 32px)); display:grid; padding:16px; gap:14px; }
+  .af-drawer button { padding:8px 4px; }
+  .af-drawer .af-settings { position:absolute; right:16px;top:17px; }
+  .af-drawer h2 { margin-bottom:8px; padding-right:70px; }
+}
+.af-drawer [role="status"] { flex-basis: 100%; margin: 0; }
+body:has(.af-drawer) { padding-bottom: var(--af-drawer-space, 0px); }
+html:has(.af-drawer) { scroll-padding-bottom: var(--af-drawer-space, 0px); }
+@media (prefers-reduced-motion: no-preference) {
+  .af-drawer { animation: af-slide-up 240ms ease-out both; }
+  @keyframes af-slide-up { from { transform: translateY(calc(100% + 40px)); } }
+}
+@media (max-height: 450px), (max-width: 300px) {
+  .af-drawer { position: relative; inset: auto; margin: 20px auto; animation: none; }
+}
+body:has(form :is(input,textarea,select):focus) .af-drawer { visibility: hidden; }
