@@ -1,7 +1,7 @@
 """Form submissions handled by the site itself: POST /trial and POST /enquiry.
 
 - /trial: free-trial applications from the homepage form.
-- /enquiry: /message enquiries (sales, support, developer quotes, website
+- /enquiry: /contact enquiries (sales, support, developer quotes, website
   enquiries), with the hidden routing fields the linking pages set, and the
   /setup offer form (offer=ai-office-setup, plus phone, business, staff, budget).
 
