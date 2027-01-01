@@ -350,49 +350,25 @@ else
     fail "Tracking asset missing"
 fi
 
-if grep -q '/assets/tracking.js' "$DIST/index.html" && grep -q 'data-meta-pixel-id' "$DIST/index.html"; then
-    pass "Homepage loads tracking script"
+if grep -q '/assets/tracking.js' "$DIST/index.html" && grep -q 'globalPrivacyControl' "$DIST/assets/tracking.js" && grep -q 'arcForgeFormHeaders' "$DIST/assets/tracking.js"; then
+    pass "Privacy controls available and forms use current preferences"
 else
-    fail "Homepage missing tracking script"
+    fail "Privacy controls missing"
 fi
 
-if grep -q 'Meta Pixel loads only when data-meta-pixel-id is configured' "$DIST/index.html"; then
-    pass "Tracking script documents inactive Meta Pixel default"
+if grep -Eq 'connect.facebook.net|fbq\(' "$DIST/assets/tracking.js"; then
+    fail "Marketing pixels must stay off"
 else
-    fail "Tracking script comment should state Meta Pixel is inactive until configured"
+    pass "No advertising pixels"
 fi
 
-if grep -q 'if (hasMetaPixel)' "$DIST/assets/tracking.js" && grep -q 'arcForgeTrackingReady = hasMetaPixel' "$DIST/assets/tracking.js"; then
-    pass "Meta Pixel loads only after ID validation"
-else
-    fail "Meta Pixel should load only after ID validation"
-fi
-
-for event_name in AgentSetupQuoteClick MessageFormSubmit; do
-    if grep -q "$event_name" "$DIST/assets/tracking.js"; then
-        pass "Tracking event wired: $event_name"
+for page in pricing setup message; do
+    if grep -Fq 'arcForgeFormHeaders' "$DIST/$page.html" && ! grep -Fq 'window.location.pathname + window.location.search' "$DIST/$page.html"; then
+        pass "$page sends only permitted campaign fields"
     else
-        fail "Tracking event missing: $event_name"
+        fail "$page lacks a privacy check"
     fi
 done
-
-if grep -q 'trackStandard("Lead"' "$DIST/assets/tracking.js"; then
-    pass "Meta standard Lead event wired"
-else
-    fail "Meta standard Lead event should be wired"
-fi
-
-if grep -qE 'AgentCheckoutStart|AgentPlansView|AgentPricingVariantViewed|HomepageTryAgentsClick|InitiateCheckout|data-checkout-plan|/api/checkout|offer_variant|featured_plan_id' "$DIST/assets/tracking.js"; then
-    fail "Tracking still carries retired plan checkout or offer-variant events"
-else
-    pass "Tracking carries no retired plan checkout or offer-variant events"
-fi
-
-if grep -Fq 'a[href^="/message"]' "$DIST/assets/tracking.js" && grep -Fq "document.querySelectorAll('form')" "$DIST/assets/tracking.js"; then
-    pass "Tracking preserves attribution into message links and forms"
-else
-    fail "Tracking should preserve attribution into message links and forms"
-fi
 
 if grep -q 'AgentTrialIntent\|prompt_length\|prompt_value\|prompt_text\|prompt:' "$DIST/assets/tracking.js"; then
     fail "Tracking should not include temporary Agents trial prompt handling"

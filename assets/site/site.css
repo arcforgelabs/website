@@ -622,3 +622,33 @@ html { scroll-behavior: smooth; }
 .oc-switch:disabled { cursor: not-allowed; opacity: .6; }
 .oc-switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .oc-choice-status { min-height: 1.5em; font-size: 14px; color: var(--muted); }
+
+/* Privacy choices stay in the page flow so they never cover a form. */
+.af-privacy {
+  max-width: 42rem;
+  margin: 1.5rem auto;
+  padding: 1.25rem;
+  background: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  font-size: .9375rem;
+  line-height: 1.5;
+}
+.af-privacy[hidden] { display: none; }
+.af-privacy strong { font-size: 1.125rem; }
+.af-privacy label { display: flex; gap: .625rem; align-items: baseline; padding: .375rem 0; }
+.af-privacy input { accent-color: var(--accent); }
+.af-privacy div { display: flex; flex-wrap: wrap; gap: .5rem; }
+.af-privacy button {
+  flex: 1 0 auto;
+  padding: .65rem .8rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text-strong);
+  background: var(--bg);
+  font: inherit;
+  cursor: pointer;
+}
+.af-privacy button:hover, .af-privacy button:focus-visible { border-color: var(--accent); }
+.af-privacy [role="status"]:empty { display: none; }

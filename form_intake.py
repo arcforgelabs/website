@@ -32,13 +32,8 @@ MIN_FILL_SECONDS = 3
 RATE_LIMIT = 5
 RATE_WINDOW_SECONDS = 3600
 
-TRACKING_FIELDS = {
-    "source_path": 300,
-    "utm_source": 100,
-    "utm_medium": 100,
-    "utm_campaign": 100,
-    "ref": 100,
-}
+# Local previews have no verified campaign receipt.
+TRACKING_FIELDS = {}
 
 
 @dataclass(frozen=True)
