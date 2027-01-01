@@ -1,11 +1,11 @@
 {
   "schema": 1,
   "documents": {
-    "terms": "e5148ac96ab78c3f7cf5b6a7dff9cfbf8bcb589d1070df8e8e3b1e4bcc412927",
-    "privacy": "dc283650efff1b13d3cb9376da4b3979b0067f7ae6342efd3f2422e9711ebeb3",
-    "legal/use": "419f970141bb042cbcb8ba41746ea93fcfb5ab5404818d9ba6f04c7bd70e493a",
-    "legal/dpa": "cbd5597f0902114d13d4d0df874fe80a53ddb77f07e1b39ea70a4f99092b9ed7",
-    "legal/subprocessors": "26d12114efb93d9e3e369c1b48ec7b5c11a0b16d032ad1950629da6613a8a404",
-    "legal/choices": "a66a04a12c1b65fb15865644c91bc20d292f03055ce6f188781318e979bc7fe0"
+    "terms": "49c8e4d312e42a5e6bb5b6b560154b4850b7dc22115731b2f329df9233be77f1",
+    "privacy": "ed4f40ff6c65c0d9dfe1b011e03e74caf48ea382f701360f05a3a20fd9c478d9",
+    "legal/use": "17777be7a3399eccafd8f3262e2809615a5803a25480d332fa6c30d8d9ca96d9",
+    "legal/dpa": "bc7b8f5f70eb94b10f31d9f5868f17fe55c4324501eab96fb07e04973a3a8d90",
+    "legal/subprocessors": "67589221026f8fe0d14c2dfcc88bf5e534659259e43b0f738313c825f0751839",
+    "legal/choices": "97497dd6e12c537c29b79180be7cc15128843ceaf0ac59792dc4afd1a740e471"
   }
 }

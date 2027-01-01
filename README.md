@@ -13,7 +13,7 @@ bash test.sh
 python3 serve.py
 ```
 
-Edit pages under src/pages and shared HTML under src/partials. The legal pages are generated. Change them in the approved legal source and export the matching HTML and manifest together.
+Edit pages under src/pages and shared HTML under src/partials. The legal pages are generated. Edit Markdown in [arcforgelabs/legal](https://github.com/arcforgelabs/legal). Pin the approved release commit and legal.zip SHA-256 in legal.lock. Run `python3 legal_release.py` and commit the pin, generated files and legal-release.json together. Builds verify the bundle offline. Check the PDF and version history on all six pages after publication.
 
 ## Delivery
 

@@ -1,0 +1,98 @@
+{
+  "terms": [
+    {
+      "file": "terms-1.0.pdf",
+      "version": "1.0",
+      "source": "36ff0305d9fc650a2daf22fee10d035ee753081fe2ad3c0a30e1b3075a2c0898",
+      "markdown": "3c56d6ab877e43b8a4fbd1cedafacb9f2557528cd8199e22c23826da9879fc40",
+      "pdf": "845cf66adc4ff85b3aaf5abb3f8f32b82892c21c4cf51462352ac0b84280b311"
+    },
+    {
+      "file": "terms-original.pdf",
+      "version": "original",
+      "source": "e5148ac96ab78c3f7cf5b6a7dff9cfbf8bcb589d1070df8e8e3b1e4bcc412927",
+      "markdown": "57cfcb9daddb8009bf075cb445475eeeeaad51b4374315448dbdf537f1507d4f",
+      "pdf": "dcc9310804d4faf118dc810937e72069f96423089e0d293a580175b17b1acc54"
+    }
+  ],
+  "privacy": [
+    {
+      "file": "privacy-1.0.pdf",
+      "version": "1.0",
+      "source": "0ad3ea5dae792816f70a60de843ee3924b6b2a44033f241ba976630f9a6cbf90",
+      "markdown": "2b38e9c704b1acda3f4158b9f991301d256977e8c25f034a4c62bcb1de254653",
+      "pdf": "75ae5b95cb7ef388b69dfd7a6cbbdb381815d0fea904288f1cea3704205d7555"
+    },
+    {
+      "file": "privacy-original.pdf",
+      "version": "original",
+      "source": "dc283650efff1b13d3cb9376da4b3979b0067f7ae6342efd3f2422e9711ebeb3",
+      "markdown": "4c242db5652908f97491bef9bd8d93b94d24fa464b1ce9a7bb6b95f44036fc8d",
+      "pdf": "7eb7c95a86a5992c46858fe8cffffa2e01b972c1b68f1255f3b68ffd453871c3"
+    }
+  ],
+  "legal/use": [
+    {
+      "file": "use-1.0.pdf",
+      "version": "1.0",
+      "source": "996add44576ecfd04e0ba3b7c2795538b6e92c28ace11f967853e72b24fdfaa0",
+      "markdown": "1a37a48ecb57bfa307d201e8845b516cb389bfd0b940ba7f075a94bee437905b",
+      "pdf": "f5ad849255cc091cdfffa6eadf5de761f10a48ac91bfbb8628cee1ef937adca2"
+    },
+    {
+      "file": "use-original.pdf",
+      "version": "original",
+      "source": "419f970141bb042cbcb8ba41746ea93fcfb5ab5404818d9ba6f04c7bd70e493a",
+      "markdown": "8aa3b6a0463da6dabe4a19d20edf687ce260852dafe5fba0de173762743aec9f",
+      "pdf": "90c1ef85de8d158f824402032b7b12a7d42f96e217c22e0bce8e854e9085c34c"
+    }
+  ],
+  "legal/dpa": [
+    {
+      "file": "dpa-1.0.pdf",
+      "version": "1.0",
+      "source": "10150588fa597c422f427a06c9165580d44eb3c3565086623be49037ec99111a",
+      "markdown": "4088a3150d3006de20f5758f71f82ec5270baacf5c6ff74ccf637a8952d2f5db",
+      "pdf": "53471990526977cbb3cb6732c0bc2a74104b7c96c343ac1b79cfd07b9e7b42a1"
+    },
+    {
+      "file": "dpa-original.pdf",
+      "version": "original",
+      "source": "cbd5597f0902114d13d4d0df874fe80a53ddb77f07e1b39ea70a4f99092b9ed7",
+      "markdown": "5e7402c9da7b11805cc46b599acb25e10e1210b6fa641bae5ce2a3bf0adfa441",
+      "pdf": "e3187b5bd6804af6d923874df1d6faade382ae8b0fe272a61ae587a7d2135889"
+    }
+  ],
+  "legal/subprocessors": [
+    {
+      "file": "subprocessors-1.0.pdf",
+      "version": "1.0",
+      "source": "4de6937bf8352180fdaa2a96847206d29ae05940980b95ba2d86bf58b076e4c9",
+      "markdown": "54654e4a2485da83ec5d6436abf2f701adadcbd1987c4f0a5d8df3d8bbc0ff42",
+      "pdf": "fd325272b751b911d4016731f0071d970d588f10368634f05f39ede8deeafffd"
+    },
+    {
+      "file": "subprocessors-original.pdf",
+      "version": "original",
+      "source": "26d12114efb93d9e3e369c1b48ec7b5c11a0b16d032ad1950629da6613a8a404",
+      "markdown": "2caf17ab61fcf4ce6fa0e4a9bf22e294fd25f837cafed6d0405aec341bdbffae",
+      "pdf": "aca6341604f159c2b001c4477f90a88d6ab400655f6886eb8a848887b1f03ef8"
+    }
+  ],
+  "legal/choices": [
+    {
+      "file": "choices-1.0.pdf",
+      "version": "1.0",
+      "source": "a06460be12a9e87ce300b4c9691de0d170cfb6913f46e01760ec2b11a30ad0be",
+      "markdown": "ad24ca786ec47701d24d1a435ccd007f31ad43ef24e21a434ec16ff90d13021a",
+      "pdf": "aec0ab81b216151db25902dd95676fbab18ed7cc425a1d33e0247bb4eeda4d52"
+    },
+    {
+      "file": "choices-original.pdf",
+      "version": "original",
+      "source": "a66a04a12c1b65fb15865644c91bc20d292f03055ce6f188781318e979bc7fe0",
+      "markdown": "e0dfaf6a3ed36f2ddcf33a84b3e7cd30d91f0be148a9ed55766d45f951bdb838",
+      "pdf": "cf4aaa68aae8317eb25fa4c61655600b2a34a367242cf42363d9943a68b08b01"
+    }
+  ]
+}
