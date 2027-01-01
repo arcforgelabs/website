@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Get access | Arc Forge</title>
+    <meta name="description" content="Try OpenClaw with your team on Arc Forge. Request early access or get one email when public sign-up opens.">
+    <link rel="canonical" href="https://arcforge.au/access">
+
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://arcforge.au/access">
+    <meta property="og:title" content="Get access | Arc Forge">
+    <meta property="og:description" content="Try OpenClaw with your team on Arc Forge. Request early access or get one email when public sign-up opens.">
+    <!-- @include head-social-shared.html -->
+    <meta name="twitter:title" content="Get access | Arc Forge">
+    <meta name="twitter:description" content="Try OpenClaw with your team on Arc Forge. Request early access or get one email when public sign-up opens.">
+
+    <!-- @include site-head.html -->
+</head>
+<body>
+    <!-- @include site-header.html -->
+
+    <main id="main" class="oc-shell access-page">
+        <p class="oc-label">Arc Forge Platform · Invite only</p>
+        <h1>Want to try <span>OpenClaw</span> with your team?</h1>
+        <div class="access-intro">
+            <p>Give everyone their own login. Connect a supported AI subscription you already have or choose Arc Forge’s Claw Router to get started without one.</p>
+            <p>You get the skills we’ve built and the same tools we use to set up and support our enterprise customers.</p>
+        </div>
+        <div class="access-options">
+            <section id="early" class="af-corner-frame">
+                <h2>Try it early</h2>
+                <form id="early-request" method="post" action="/early-access">
+                    <div class="oc-honeypot" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
+                    <input type="hidden" name="_timestamp">
+                    <label for="early-email">Email address</label>
+                    <input class="oc-input" type="email" id="early-email" name="email" required maxlength="200" autocomplete="email" aria-describedby="early-info">
+                    <p id="early-info">We review each request. If we can offer you a spot, we’ll send your invite to this address.</p>
+                    <button type="submit" class="oc-button">Request early access</button>
+                    <p role="status"></p>
+                </form>
+            </section>
+            <section id="notify" class="af-corner-frame">
+                <h2>Wait for public sign-up</h2>
+                <form id="opening-notice" method="post" action="/notify">
+                    <div class="oc-honeypot" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
+                    <input type="hidden" name="_timestamp">
+                    <input type="hidden" name="product" value="public-signup">
+                    <input type="hidden" name="source_path" value="/access">
+                    <label for="notice-email">Email address</label>
+                    <input class="oc-input" type="email" id="notice-email" name="email" required maxlength="200" autocomplete="email">
+                    <label class="oc-check"><input type="checkbox" name="consent" value="yes" required> <span>Email me once when public sign-up opens. I can unsubscribe at any time.</span></label>
+                    <button type="submit" class="oc-button oc-button--quiet">Notify me when sign-up opens</button>
+                    <p role="status"></p>
+                </form>
+            </section>
+        </div>
+        <div class="access-more">
+            <p>Have a question? <a href="https://cal.com/arcforge/free-call" id="call" aria-haspopup="dialog" target="_blank" rel="noopener">Book a free call with Samuel</a></p>
+            <a href="/privacy#emails">How we use your email</a>
+        </div>
+        <p>Already have an account? <a href="https://platform.arcforge.au/">Log in</a></p>
+ <dialog id="booking" aria-labelledby="call-title">
+ <div class="booking-head"><div><small>ARC FORGE &nbsp; / &nbsp; FREE &nbsp; · &nbsp; 30 MIN</small><h2 id="call-title">Book a call with Samuel</h2></div><button aria-label="Close calendar" autofocus>×</button></div>
+ <div class="booking-links"><a href="mailto:hello@arcforge.au?subject=Call%20request&amp;body=Hi%20Samuel%2C%20please%20call%20me%20back.%0D%0AName%3A%20%0D%0APhone%3A%20%0D%0ABest%20time%3A%20">Ask for a call back</a><a href="https://cal.com/arcforge/free-call" target="_blank" rel="noopener">Open Cal.com ↗</a></div>
+ <div id="cal-box"><p role="status">Loading times…</p></div>
+ </dialog>
+    </main>
+    <!-- @include site-footer.html -->
+    <script src="/assets/site/bench.js" defer></script>
+    <script>
+    function wireRequest(form, success) {
+        const stamp = form.elements._timestamp;
+        const message = form.querySelector('[role=status]');
+        const button = form.querySelector('button');
+        stamp.value = Date.now();
+        form.addEventListener('submit', async event => {
+            event.preventDefault();
+            if (button.disabled) return;
+            button.disabled = true;
+            message.textContent = 'Sending…';
+            try {
+                // Give autofill time to clear the form intake's three-second minimum.
+                const wait = 3100 - (Date.now() - Number(stamp.value));
+                const data = Object.fromEntries(new FormData(form));
+                if (wait > 0) await new Promise(resolve => setTimeout(resolve, wait));
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    headers: (form.id === 'opening-notice' && window.arcForgeFormHeaders?.(data)) || { 'Content-Type': 'application/json' },
+                    referrerPolicy: 'origin',
+                    body: JSON.stringify(data)
+                });
+                if (!response.ok || !(await response.json()).ok) throw new Error();
+                form.reset();
+                stamp.value = Date.now();
+                message.textContent = success;
+            } catch {
+                message.textContent = 'We couldn’t send your request. Please try again.';
+            } finally {
+                button.disabled = false;
+            }
+        });
+    }
+    wireRequest(document.getElementById('early-request'), 'Thanks. We’ll review your request for early access.');
+    wireRequest(document.getElementById('opening-notice'), 'Thanks. We received your request. Any previous email opt-out stays in place.');
+    </script>
+</body>
+</html>
