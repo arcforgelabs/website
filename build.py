@@ -43,7 +43,7 @@ SOCIAL_PREVIEW_PATH = os.path.join(ROOT_DIR, ASSETS_DIR, "arc-forge-social-previ
 MENU_BY_PAGE = {
     "index.html": "home",
     "product.html": "product",
-    "pricing.html": "pricing",
+    "access.html": "access",
     "company.html": "company",
     "developer.html": "developer",
     "news.html": "news",

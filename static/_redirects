@@ -3,6 +3,9 @@
 /login https://platform.arcforge.au/ 302
 /signin https://platform.arcforge.au/ 302
 /sign-in https://platform.arcforge.au/ 302
+/pricing /access 302
+/pricing/ /access 302
+/pricing.html /access 302
 /agents / 301
 /welcome / 301
 /openclaw/hosting / 301

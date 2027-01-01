@@ -19,7 +19,7 @@ if [ ! -d "$DIST" ]; then
     exit 1
 fi
 
-PAGES="404 index media adelaide-hills product pricing setup contact message legal privacy terms legal/use legal/dpa legal/subprocessors legal/choices login company"
+PAGES="404 index media adelaide-hills product access setup contact message legal privacy terms legal/use legal/dpa legal/subprocessors legal/choices login company"
 REMOVED_PAGES="welcome software business website agents-matrix variant-a variant-b variant-c websites developer field news agents openclaw/hosting openclaw/pricing work/index work/gulfview-dental work/mara-ellison-legal work/alder-quay-legal"
 
 for page in $PAGES; do
@@ -109,7 +109,7 @@ echo ""
 echo "[Site]"
 
 # The site pages share the OpenClaw-styled head, header and footer partials.
-SITE_PAGES="index adelaide-hills product pricing company contact message login 404 legal terms privacy legal/use legal/dpa legal/subprocessors legal/choices"
+SITE_PAGES="index adelaide-hills product access company contact message login 404 legal terms privacy legal/use legal/dpa legal/subprocessors legal/choices"
 
 for partial in site-head.html site-header.html site-footer.html site-enquiry-form.html; do
     if [ -f "src/partials/$partial" ]; then
@@ -153,7 +153,7 @@ for page in $SITE_PAGES; do
     fi
 done
 
-for text in "Still doing" "at 9pm?" "One email." "Job sheet done." "Draft my reply" "Sign up" "Book a free call"; do
+for text in "Still doing" "at 9pm?" "One email." "Job sheet done." "Draft my reply" "Get access" "Book a free call"; do
     if grep -qF "$text" "$DIST/index.html"; then
         pass "Homepage contains: $text"
     else
@@ -214,58 +214,17 @@ else
     fail "Local landing page links or calendar route missing"
 fi
 
-# Self-serve offer (16 Nov 2026): home and pricing send buyers to the console; prices stay labelled as drafts until the lock.
-if grep -q 'href="/message?topic=sales&amp;offer=openclaw"' "$DIST/index.html"; then
-    pass "Homepage Let's talk routes to the sales enquiry form"
+if [ ! -e "$DIST/pricing.html" ] && grep -Fxq '/pricing/ /access 302' "$DIST/_redirects" && grep -Fxq '/pricing.html /access 302' "$DIST/_redirects" && grep -Fxq '/pricing /access 302' "$DIST/_redirects" && ! grep -REq 'href="/pricing"|>Sign up</a>|>Join now</a>' "$DIST" --include='*.html'; then
+    pass "No public checkout or outdated prices"
 else
-    fail "Homepage Let's talk should route to /message?topic=sales&offer=openclaw"
+    fail "Remove public signup and stale pricing"
 fi
-# Samuel, 23 Nov 2026: three cards. Team (A$497 with GST) is the middle card; Enterprise shows no price and books a call.
-if grep -q 'href="/message?topic=sales&amp;offer=team"' "$DIST/pricing.html" \
-    && grep -q 'name="product" value="enterprise"' "$DIST/pricing.html" \
-    && [ "$(grep -c 'class="oc-plan-name">' "$DIST/pricing.html")" = 3 ] \
-    && grep -q 'class="oc-plan-amount">A\$497<' "$DIST/pricing.html" \
-    && grep -q 'class="oc-plan-amount">A\$69<' "$DIST/pricing.html" \
-    && grep -q 'class="oc-plan-amount">Custom<' "$DIST/pricing.html" \
-    && grep -q 'class="oc-plan-name">Pro<' "$DIST/pricing.html"; then
-    pass "Pricing has three cards: Pro A\$69, Team A\$497, Enterprise Custom with Notify me"
-else
-    fail "pricing.html should have three cards: Pro A\$69, Team A\$497 and Enterprise Custom with Notify me"
-fi
-# Notify me (platform#1385): each plan not on sale has the form, with the server's exact consent wording and no ticked box.
-if grep -q 'name="product" value="starter"' "$DIST/pricing.html" \
-    && grep -qF 'Email me once when this is on sale. I can unsubscribe at any time.' "$DIST/pricing.html" \
-    && grep -qF 'Also email me Arc Forge news and offers, at most once a month.' "$DIST/pricing.html" \
-    && grep -q "fetch('/notify'" "$DIST/pricing.html" \
-    && ! grep -qE 'type="checkbox"[^>]*checked' "$DIST/pricing.html" \
-    && grep -q '>Join now<' "$DIST/pricing.html" \
-    && grep -q 'id="emails"' "$DIST/privacy.html"; then
-    pass "Plans not on sale have Notify me with the consent wording, and privacy explains the emails"
-else
-    fail "pricing.html needs Notify me on plans not on sale, with the exact consent wording and unticked boxes, Join now on Team, and privacy.html#emails"
-fi
-priced=$(grep -c 'class="oc-plan-amount">A\$' "$DIST/pricing.html")
-# Samuel, 23 Nov 2026: card notes do not repeat "with GST"; the price shown is already the total.
-gst=$(grep -c 'class="oc-plan-note"><span data-price-note' "$DIST/pricing.html")
-drafts=$(grep -cE 'class="oc-plan-name">[^<]+</h[23]><span class="oc-draft">(Draft price|Coming soon|Not available yet)<' "$DIST/pricing.html")
-notify=$(grep -c 'class="oc-notify" data-notify' "$DIST/pricing.html")
-plans=$(grep -c 'class="oc-plan-name">' "$DIST/pricing.html")
-if [ "$priced" -gt 0 ] && [ "$priced" = "$gst" ] && [ "$drafts" = "$notify" ] && [ "$drafts" -lt "$plans" ] \
-    && ! grep -qE 'A\$[0-9,]+ of AI|AI use stops at A\$|a (month|year) with GST' "$DIST/pricing.html"; then
-    pass "Each price has a billing note without a GST remark; every plan not on sale is Draft with Notify me; AI shows as an allowance"
-else
-    fail "pricing.html: $priced prices, $gst GST totals, $drafts Draft labels, $notify Notify me forms; AI must show as an allowance, not dollars"
-fi
-# Samuel, 23 Nov 2026: Monthly / Annual toggle, annual = 2 months free.
-if grep -q 'data-billing-option="annual"' "$DIST/pricing.html" \
-    && grep -q 'data-annual="A\$414.17"' "$DIST/pricing.html" \
-    && grep -q 'A\$4,970 a year, paid once' "$DIST/pricing.html"; then
-    pass "Pricing has the Monthly / Annual toggle with 2 months free"
-else
-    fail "pricing.html needs the Monthly / Annual toggle with Team at A\$4,970 a year"
-fi
+for text in 'value="public-signup"' 'Email me once when public sign-up opens.' 'name="consent" value="yes" required' 'action="/notify"' 'action="/early-access"' 'Request early access' 'Want to try <span>OpenClaw</span>' 'https://cal.com/arcforge/free-call'; do
+    if grep -Fq "$text" "$DIST/access.html"; then pass "Invite page includes $text"; else fail "Missing $text"; fi
+done
+if grep -qE 'name="news"|type="checkbox"[^>]*checked' "$DIST/access.html"; then fail "Signup notice must be opt-in only"; fi
 # Samuel, 16 Nov 2026: customer copy never says "coding".
-if grep -qi 'coding' "$DIST/pricing.html" "$DIST/index.html"; then
+if grep -qi 'coding' "$DIST/access.html" "$DIST/index.html"; then
     fail "Pricing and home copy should not say coding"
 else
     pass "Pricing and home copy do not say coding"
@@ -317,11 +276,11 @@ done
 
 # Customer copy sells the result, not the tool: no third-party agent product name on the main pages.
 # Code values stay (the form intake reads offer=openclaw); comments are not copy.
-if grep -i 'openclaw' src/partials/site-header.html src/partials/site-footer.html "$DIST/index.html" "$DIST/pricing.html" \
+if grep -i 'openclaw' src/partials/site-header.html src/partials/site-footer.html "$DIST/index.html" \
     "$DIST/company.html" "$DIST/contact.html" "$DIST/message.html" | grep -vE 'offer=openclaw|value="openclaw"|topicByParam|<!--' | grep -q .; then
-    fail "Main pages should not name the agent product"
+    fail "Outside /access, main pages should not name the agent product"
 else
-    pass "Main pages do not name the agent product"
+    pass "Outside /access, main pages do not name the agent product"
 fi
 
 for hidden_href in /software /welcome /agents-matrix /variant-a /variant-b /variant-c /news; do
@@ -381,7 +340,7 @@ else
     pass "No advertising pixels"
 fi
 
-for page in pricing setup message; do
+for page in access setup message; do
     if grep -Fq 'arcForgeFormHeaders' "$DIST/$page.html" && ! grep -Fq 'window.location.pathname + window.location.search' "$DIST/$page.html"; then
         pass "$page sends only permitted campaign fields"
     else
