@@ -7,6 +7,24 @@
     root.style.colorScheme = mode;
   }
 
+  // Only light up dots under the pointer. Keep the static grid for touch and reduced motion.
+  const hero = document.querySelector('.home-intro, .contact-field');
+  if (hero) {
+    const motion = window.matchMedia('(any-pointer: fine) and (prefers-reduced-motion: no-preference)');
+    const clearDots = () => hero.classList.remove('has-pointer');
+    hero.addEventListener('pointermove', event => {
+      if (!motion.matches || event.pointerType === 'touch') return;
+      const bounds = hero.getBoundingClientRect();
+      hero.style.setProperty('--dot-x', (event.clientX - bounds.left) + 'px');
+      hero.style.setProperty('--dot-y', (event.clientY - bounds.top) + 'px');
+      hero.classList.add('has-pointer');
+    }, { passive: true });
+    hero.addEventListener('pointerleave', clearDots);
+    hero.addEventListener('pointercancel', clearDots);
+    window.addEventListener('blur', clearDots);
+    motion.addEventListener?.('change', clearDots);
+  }
+
   // Colour mode always follows the device setting, also when it changes during a visit.
   try {
     window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', function (event) {

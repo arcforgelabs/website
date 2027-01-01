@@ -19,7 +19,7 @@ if [ ! -d "$DIST" ]; then
     exit 1
 fi
 
-PAGES="404 index media adelaide-hills product access setup contact message legal privacy terms legal/use legal/dpa legal/subprocessors legal/choices login company"
+PAGES="404 index media adelaide-hills access setup contact message legal privacy terms legal/use legal/dpa legal/subprocessors legal/choices login company"
 REMOVED_PAGES="welcome software business website agents-matrix variant-a variant-b variant-c websites developer field news agents openclaw/hosting openclaw/pricing work/index work/gulfview-dental work/mara-ellison-legal work/alder-quay-legal"
 
 for page in $PAGES; do
@@ -109,7 +109,7 @@ echo ""
 echo "[Site]"
 
 # The site pages share the OpenClaw-styled head, header and footer partials.
-SITE_PAGES="index adelaide-hills product access company contact message login 404 legal terms privacy legal/use legal/dpa legal/subprocessors legal/choices"
+SITE_PAGES="index adelaide-hills access company contact message login 404 legal terms privacy legal/use legal/dpa legal/subprocessors legal/choices"
 
 for partial in site-head.html site-header.html site-footer.html site-enquiry-form.html; do
     if [ -f "src/partials/$partial" ]; then
@@ -219,6 +219,14 @@ if [ ! -e "$DIST/pricing.html" ] && grep -Fxq '/pricing/ /access 302' "$DIST/_re
 else
     fail "Remove public signup and stale pricing"
 fi
+if [ -e "$DIST/product.html" ] || grep -REq '(href="|arcforge.au)/?product([/#"?<)]|$)' "$DIST" --include='*.html' --include='sitemap.xml' --include='llms.txt'; then
+    fail "Product page is paused and must stay out of the build and navigation"
+else
+    pass "Product page is offline"
+fi
+for path in /product /product/ /product.html; do
+    if grep -Fxq "$path /access 302" "$DIST/_redirects"; then pass "$path redirects to access"; else fail "Missing redirect for $path"; fi
+done
 for text in 'value="public-signup"' 'Email me once when public sign-up opens.' 'name="consent" value="yes" required' 'action="/notify"' 'action="/early-access"' 'Request early access' 'Want to try <span>OpenClaw</span>' 'https://cal.com/arcforge/free-call'; do
     if grep -Fq "$text" "$DIST/access.html"; then pass "Invite page includes $text"; else fail "Missing $text"; fi
 done

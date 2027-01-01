@@ -42,7 +42,6 @@ TAILWIND_SETUP = os.path.join(ROOT_DIR, "scripts", "ensure-tailwind.sh")
 SOCIAL_PREVIEW_PATH = os.path.join(ROOT_DIR, ASSETS_DIR, "arc-forge-social-preview.png")
 MENU_BY_PAGE = {
     "index.html": "home",
-    "product.html": "product",
     "access.html": "access",
     "company.html": "company",
     "developer.html": "developer",
