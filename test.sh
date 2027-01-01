@@ -153,7 +153,7 @@ for page in $SITE_PAGES; do
     fi
 done
 
-for text in "One email." "Job sheet done." "Draft my reply" "Sign up" "Book a call"; do
+for text in "One email." "Job sheet done." "Draft my reply" "Sign up" "Book a free call"; do
     if grep -qF "$text" "$DIST/index.html"; then
         pass "Homepage contains: $text"
     else
