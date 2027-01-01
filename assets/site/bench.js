@@ -1,14 +1,3 @@
-const bench = document.querySelector('.bench');
-const trigger = bench?.querySelector('.try');
-trigger?.addEventListener('click', () => {
-  trigger.setAttribute('aria-pressed', String(bench.classList.toggle('done')));
-});
-bench?.addEventListener('pointermove', e => {
-  const box = bench.getBoundingClientRect();
-  bench.style.setProperty('--x', (e.clientX - box.left) + 'px');
-  bench.style.setProperty('--y', (e.clientY - box.top) + 'px');
-});
-
 const call = document.getElementById('call');
 const dialog = document.getElementById('booking');
 const box = document.getElementById('cal-box');
