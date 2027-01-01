@@ -344,6 +344,15 @@ else
     fail "Website favicon assets do not match current standard"
 fi
 
+if ! grep -REq --include='*.html' 'fonts\.(googleapis|gstatic)\.com' "$DIST" &&
+   grep -q 'href="/legal/choices"' "$DIST/setup.html" &&
+   test -s "$DIST/assets/site/fonts/geist-latin-wght-normal.woff2" &&
+   test -s "$DIST/assets/site/fonts/jetbrains-mono-latin-wght-normal.woff2"; then
+    pass "Fonts load locally and Setup links to privacy choices"
+else
+    fail "Check local fonts and Setup privacy choices"
+fi
+
 if [ -f "$DIST/assets/tracking.js" ]; then
     pass "Tracking asset present"
 else

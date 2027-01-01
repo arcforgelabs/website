@@ -1,3 +1,6 @@
+/* Fontsource variable fonts 6.0.2, SIL OFL 1.1. Licences are beside the files. */
+@font-face { font-family: "Geist"; src: url("/assets/site/fonts/geist-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("/assets/site/fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
 /* Arcforge Petch: our cut of Chakra Petch (SIL OFL 1.1, fonts/ArcforgePetch-OFL.txt),
    corners re-cut to 57 degrees to match the F bars of the logo. Price numbers only. */
 @font-face { font-family: "Arcforge Petch"; src: url("/assets/site/fonts/ArcforgePetch-SemiBold.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }

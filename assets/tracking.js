@@ -29,6 +29,7 @@
     try {
       const value = JSON.parse(localStorage.getItem(preferenceStore));
       if (value?.revision === revision && value.expires > Date.now()) return value;
+      if (value) localStorage.removeItem(preferenceStore);
       if (localStorage.getItem("arcforge_tracking") === "off") return off;
     } catch { return off; }
     return null;
