@@ -15,9 +15,8 @@
   const details = document.getElementById("privacy-details");
   const panel = document.createElement("section");
   panel.setAttribute("aria-label", "Privacy settings");
-  panel.className = "af-privacy af-corner-frame";
+  panel.className = details ? "af-privacy af-inline" : "af-privacy af-corner-frame";
   panel.innerHTML = details ? `
-    <h2>Privacy settings</h2>
     <label>
       <input type="checkbox" name="analytics">
       <span><strong>Analytics</strong></span>
@@ -31,7 +30,6 @@
       <button type="button" data-pick="yes">Accept all</button>
       <button type="button" data-pick="custom">Save choices</button>
     </div>
-    <a href="/legal/choices#privacy-details">Privacy details</a>
     <p role="status"></p>` : `
     <div class="af-intro"><h2>Privacy settings</h2></div>
     <a class="af-settings" href="/legal/choices#privacy-details">Privacy details</a>
@@ -41,15 +39,37 @@
   const marketing = panel.querySelector('[name="marketing"]');
   const message = panel.querySelector('[role="status"]');
   if (details) {
-    details.after(panel);
+    // Keep the published explanations in the page when JavaScript is off.
+    const prose = details.querySelector(".oc-prose");
+    const rows = [analytics, marketing].map(input => {
+      const paragraph = Array.from(details.querySelectorAll("p")).find(p =>
+        p.firstElementChild?.tagName === "STRONG" &&
+        p.firstElementChild.textContent.trim().toLowerCase() === input.name + ".");
+      return { input, paragraph };
+    });
+    if (prose && rows.every(row => row.paragraph)) {
+      rows[0].paragraph.before(panel);
+      for (const { input, paragraph } of rows) {
+        paragraph.firstElementChild.remove();
+        paragraph.id = "af-description-" + input.name;
+        input.setAttribute("aria-describedby", paragraph.id);
+        input.closest("label").after(paragraph);
+      }
+    } else {
+      (prose || details).append(panel);
+    }
   } else {
     panel.classList.add("af-drawer");
+    if (document.readyState !== "complete") {
+      panel.classList.add("af-waiting");
+      window.addEventListener("load", () => panel.classList.remove("af-waiting"), { once: true });
+    }
     document.body.append(panel);
     // Leave enough room to scroll the last link above the drawer.
     if (typeof ResizeObserver !== "undefined") new ResizeObserver(() => {
       const height = panel.offsetHeight;
       const reserve = height && getComputedStyle(panel).position === "fixed";
-      document.documentElement.style.setProperty("--af-drawer-space", reserve ? (height + 36) + "px" : "0px");
+      document.documentElement.style.setProperty("--af-drawer-space", reserve ? (height + 12) + "px" : "0px");
     }).observe(panel);
     document.addEventListener("keydown", event => {
       if (event.key === "Escape" && !panel.hidden) panel.hidden = true;

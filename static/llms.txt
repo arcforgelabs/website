@@ -4,9 +4,9 @@
 
 ## Public pages
 - [Home](https://arcforge.au/): AI assistants for Adelaide businesses.
-- [Adelaide Hills](https://arcforge.au/adelaide-hills): Example of checking a gate measurement and using the owner’s rates to draft a fencing quote.
+- [Adelaide Hills](https://arcforge.au/adelaide-hills): Book a free call for your Adelaide Hills business.
 - [Get access](https://arcforge.au/access) — Request early access to OpenClaw or request one email when public sign-up opens.
-- [Company](https://arcforge.au/company): The practical tech company. Arc Forge is built to make powerful tech actually usable. Principles and founder on the page.
+- [Company](https://arcforge.au/company): Samuel Rodda started Arc Forge in Adelaide to help local business owners use AI to do more of the work that matters to them.
 - [Contact](https://arcforge.au/contact): Sales ("Let's talk") and support contact paths.
 - [Message](https://arcforge.au/message): Enquiry form with topics Sales, Support, and Other. Use query params such as `?topic=support` or `?topic=sales` for routing.
 - [Legal](https://arcforge.au/legal): Hub for terms, privacy, and acceptable use.
@@ -16,7 +16,6 @@
 
 ## Positioning
 - Australian business: Arc Forge Labs (Samuel Rodda), ABN 66 913 411 628.
-- Company identity (canonical on `/company`): The practical tech company. Arc Forge is built to make powerful tech actually usable.
 - Arc Forge manages hosting and updates.
 - OpenClaw is an independent open-source project (https://openclaw.ai). Arc Forge is not affiliated with it.
 

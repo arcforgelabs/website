@@ -153,7 +153,7 @@ for page in $SITE_PAGES; do
     fi
 done
 
-for text in "Still doing" "at 9pm?" "One email." "Job sheet done." "Draft my reply" "Get access" "Book a free call"; do
+for text in "Want to do more" "of what makes" "you money?" "I’m Samuel, founder of Arc Forge. Show me one task that makes you money. I’ll help you use AI to do it faster." "Get access" "Yes, show me how" "Free 30-minute call with Samuel"; do
     if grep -qF "$text" "$DIST/index.html"; then
         pass "Homepage contains: $text"
     else
@@ -189,17 +189,23 @@ for page in index adelaide-hills; do
     title="AI assistants for small businesses in Adelaide | Arc Forge"
     if [ "$page" = adelaide-hills ]; then
         url=https://arcforge.au/adelaide-hills
-        title="AI for Adelaide Hills trades | Preparing a fencing quote | Arc Forge"
+        title="AI for Adelaide Hills businesses | Arc Forge"
     fi
     if grep -Fq "rel=\"canonical\" href=\"$url\"" "$DIST/$page.html" && grep -Fq "<title>$title</title>" "$DIST/$page.html" && grep -Fq "<loc>$url</loc>" "$DIST/sitemap.xml"; then
         pass "$page search title, canonical URL and sitemap"
     else
         fail "$page has inconsistent search metadata"
     fi
-    if grep -Fq 'class="try"' "$DIST/$page.html" && grep -Fq '/assets/site/bench.js' "$DIST/$page.html" && grep -Fq '<dialog id="booking"' "$DIST/$page.html" && grep -Fq 'mailto:hello@arcforge.au?subject=Call' "$DIST/$page.html"; then
-        pass "$page includes job demo, calendar and callback"
+    if ! grep -Eq 'class="try"|class="bench |Norwood|fencing quote|Gate repair' "$DIST/$page.html" && grep -Fq '/assets/site/bench.js' "$DIST/$page.html" && grep -Fq '<dialog id="booking"' "$DIST/$page.html" && grep -Fq 'mailto:hello@arcforge.au?subject=Call' "$DIST/$page.html"; then
+        pass "$page omits fictional demos and includes calendar and callback"
     else
-        fail "$page missing job demo or booking fallback"
+        fail "$page has stale demo content or missing booking fallback"
+    fi
+    portrait=samuel-soft-03.webp
+    if grep -Fq "src=\"/assets/portraits/$portrait\"" "$DIST/$page.html" && [ -s "$DIST/assets/portraits/$portrait" ]; then
+        pass "$page includes the correct founder portrait"
+    else
+        fail "$page founder portrait missing or incorrect"
     fi
     main_copy=$(sed -n '/<main id="main">/,/<\/main>/p' "$DIST/$page.html")
     if printf '%s' "$main_copy" | grep -F 'class="oc-button"' | grep -Fq 'id="call" href="https://cal.com/arcforge/free-call"' && [ "$(printf '%s' "$main_copy" | grep -o 'class="oc-button' | wc -l)" -eq 1 ] && ! printf '%s' "$main_copy" | grep -qE 'A\$[0-9]|/pricing'; then
@@ -208,10 +214,10 @@ for page in index adelaide-hills; do
         fail "$page should lead to the Arc Forge free call"
     fi
 done
-if grep -Fq "calLink:'arcforge/free-call'" "$DIST/assets/site/bench.js" && grep -Fq 'href="/adelaide-hills"' "$DIST/index.html" && grep -Fq 'href="/"' "$DIST/adelaide-hills.html"; then
-    pass "Related local pages and embedded booking route"
+if grep -Fq "calLink:'arcforge/free-call'" "$DIST/assets/site/bench.js"; then
+    pass "Embedded booking route"
 else
-    fail "Local landing page links or calendar route missing"
+    fail "Calendar route missing"
 fi
 
 if [ ! -e "$DIST/pricing.html" ] && grep -Fxq '/pricing/ /access 302' "$DIST/_redirects" && grep -Fxq '/pricing.html /access 302' "$DIST/_redirects" && grep -Fxq '/pricing /access 302' "$DIST/_redirects" && ! grep -REq 'href="/pricing"|>Sign up</a>|>Join now</a>' "$DIST" --include='*.html'; then
@@ -427,10 +433,14 @@ for path in news/private-ai-agent-hosting news/in-person-enterprise-integration 
 done
 
 
-if [ -f "$DIST/company.html" ] && grep -q 'The practical tech company.</h1>' "$DIST/company.html" && grep -q 'id="principles"' "$DIST/company.html" && grep -q 'assets/company-page.js' "$DIST/company.html"; then
-    pass "company.html built with contact-style layout and portrait loader"
+if grep -q 'I want Adelaide businesses' "$DIST/company.html" \
+    && grep -Fq 'src="/assets/portraits/samuel-soft-06.webp"' "$DIST/company.html" \
+    && [ -s "$DIST/assets/portraits/samuel-soft-06.webp" ] \
+    && ! grep -Eq 'company-page.js|profileStamp|oc-principle' "$DIST/company.html" \
+    && grep -q 'id="booking"' "$DIST/company.html"; then
+    pass "Company has founder photo and booking without the portrait loader"
 else
-    fail "company.html missing or incomplete"
+    fail "Company missing founder photo or booking, or includes old loader"
 fi
 
 for pair in "/privacy/dictate /privacy" "/legal/notices /legal" "/third-party-notices /legal"; do
@@ -443,20 +453,19 @@ for pair in "/privacy/dictate /privacy" "/legal/notices /legal" "/third-party-no
     fi
 done
 
-if grep -q 'The practical tech company' "$DIST/company.html" \
-    && grep -q 'make powerful tech actually usable' "$DIST/company.html"; then
-    pass "company.html metadata matches canonical company wording"
+company_description='Samuel Rodda started Arc Forge in Adelaide to help local business owners use AI to do more of the work that matters to them.'
+for field in description og:description twitter:description; do
+    if grep -Fq "\"$field\" content=\"$company_description\"" "$DIST/company.html"; then
+        pass "Company $field matches founder message"
+    else
+        fail "Company $field missing founder message"
+    fi
+done
+if grep -Fq "[Company](https://arcforge.au/company): $company_description" "$DIST/llms.txt"; then
+    pass "llms.txt includes company wording"
 else
-    fail "company.html metadata missing canonical company tagline or lead"
+    fail "llms.txt missing company wording"
 fi
-
-if grep -q 'The practical tech company' "$DIST/llms.txt" \
-    && grep -q 'Arc Forge is built to make powerful tech actually usable' "$DIST/llms.txt"; then
-    pass "llms.txt includes canonical company wording"
-else
-    fail "llms.txt missing canonical company wording"
-fi
-
 
 if grep -q 'href="/company"' "$DIST/index.html" "$DIST/legal.html" "$DIST/contact.html"; then
     pass "Visible pages include footer link to /company"
