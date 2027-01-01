@@ -34,6 +34,7 @@
     <div class="af-intro"><h2>Privacy settings</h2></div>
     <a class="af-settings" href="/legal/choices#privacy-details">Privacy details</a>
     <div class="af-actions"><button type="button" data-pick="no">Reject optional</button><button type="button" data-pick="yes">Accept all</button></div>
+    <button type="button" class="af-dismiss" aria-label="Close privacy settings">×</button>
     <p role="status"></p>`;
   const analytics = panel.querySelector('[name="analytics"]');
   const marketing = panel.querySelector('[name="marketing"]');
@@ -65,7 +66,9 @@
       window.addEventListener("load", () => panel.classList.remove("af-waiting"), { once: true });
     }
     document.body.append(panel);
-    // Leave enough room to scroll the last link above the drawer.
+    // Dismiss for this page only. Closing makes no choice.
+    panel.querySelector(".af-dismiss").addEventListener("click", () => { panel.hidden = true; });
+    // Keep focused links above the overlay without changing page layout.
     if (typeof ResizeObserver !== "undefined") new ResizeObserver(() => {
       const height = panel.offsetHeight;
       const reserve = height && getComputedStyle(panel).position === "fixed";
