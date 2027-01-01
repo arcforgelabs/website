@@ -23,33 +23,6 @@
     <main id="main">
         <!-- @legal -->
 
-    <script>
-    (function () {
-        var KEY = 'arcforge_tracking';
-        var sw = document.querySelector('[data-privacy-switch]');
-        var status = document.querySelector('[data-privacy-status]');
-        if (!sw) return;
-        var gpc = navigator.globalPrivacyControl === true;
-        function read() { try { return window.localStorage.getItem(KEY); } catch (e) { return null; } }
-        function show(on, said) {
-            sw.setAttribute('aria-checked', String(on));
-            if (said) status.textContent = said;
-        }
-        var stored = read();
-        show(!gpc && stored !== 'off', gpc ? 'Your browser sends Global Privacy Control, so campaign tracking is off.' : '');
-        if (gpc) { sw.disabled = true; return; }
-        sw.addEventListener('click', function () {
-            var on = sw.getAttribute('aria-checked') !== 'true';
-            var saved = true;
-            try {
-                window.localStorage.setItem(KEY, on ? 'on' : 'off');
-                if (!on) Object.keys(window.sessionStorage).forEach(function (k) { if (k.indexOf('arcforge_') === 0) window.sessionStorage.removeItem(k); });
-            } catch (e) { saved = false; }
-            show(on, saved ? (on ? 'Campaign tracking is on.' : 'Campaign tracking is off in this browser.') : 'This browser blocks saved settings. Your choice lasts until you close this page.');
-            window.ARC_FORGE_TRACKING_OFF = !on;
-        });
-    })();
-    </script>
     </main>
 
     <!-- @include site-footer.html -->
