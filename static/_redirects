@@ -3,6 +3,9 @@
 /login https://platform.arcforge.au/ 302
 /signin https://platform.arcforge.au/ 302
 /sign-in https://platform.arcforge.au/ 302
+/product /access 302
+/product/ /access 302
+/product.html /access 302
 /pricing /access 302
 /pricing/ /access 302
 /pricing.html /access 302

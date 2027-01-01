@@ -187,13 +187,50 @@ body[data-current-menu="contact"] .oc-nav-link[data-menu="contact"] { color: var
 
 /* Contact */
 .oc-contact-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 32px; align-items: start; }
-.oc-channels { display: flex; flex-direction: column; gap: 12px; }
-.oc-channel { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 22px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--card); color: var(--text-strong); text-decoration: none; }
-.oc-channel:hover { color: var(--text-strong); border-color: var(--border-strong, var(--muted)); }
-.oc-channel span { display: flex; flex-direction: column; gap: 2px; }
+.contact-field {
+  --guide: color-mix(in srgb, var(--text-strong) 21%, transparent);
+  --spacing: 16px 16px;
+  position: relative;
+  isolation: isolate;
+  background: radial-gradient(color-mix(in srgb, var(--text-strong) 18%, transparent) 1px, transparent 1.3px) center / var(--spacing);
+}
+.contact-field::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(#ff5530 1.5px, transparent 1.9px) center / var(--spacing);
+  mask-image: radial-gradient(circle 250px at var(--dot-x) var(--dot-y), black, transparent);
+  opacity: 0;
+  transition: opacity .18s;
+}
+.contact-field.has-pointer::before { opacity: 1; }
+.contact-field .af-corner-frame { background: var(--card); border-color: var(--guide); }
+.contact-field .oc-form { border-radius: 0; border: 0; background: transparent; }
+.contact-field .oc-input { border-radius: 5px; }
+.contact-field .oc-channels { display: block; }
+.contact-field .af-corner-frame::before, .contact-field .af-corner-frame::after { z-index: 1; }
+.oc-channel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px clamp(14px, 2vw, 24px);
+  background: var(--card);
+  color: var(--text-strong);
+  text-decoration: none;
+}
+.oc-channel + .oc-channel { border-top: 1px solid var(--guide); }
+.oc-channel:is(:hover, :focus-visible) {
+  color: var(--text-strong);
+  background: color-mix(in srgb, #ff5530 8%, var(--card));
+}
+.oc-channel:focus-visible { outline: 2px solid var(--text-strong); outline-offset: -4px; }
+.oc-channel span { display: flex; flex-direction: column; gap: 3px; }
 .oc-channel strong { font-weight: 600; }
-.oc-channel small { color: var(--muted); font-size: 14px; }
-.oc-channel .oc-arrow { font-family: var(--mono); color: var(--muted); }
+.oc-channel small { color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+.oc-channel .oc-arrow { color: #ff5530; font: 20px var(--mono); }
 .oc-form { display: flex; flex-direction: column; gap: 18px; padding: 28px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--card); }
 .oc-field { display: flex; flex-direction: column; gap: 8px; }
 .oc-field label { font-size: 13px; font-weight: 550; color: var(--text-strong); }

@@ -4,7 +4,6 @@
 
 ## Public pages
 - [Home](https://arcforge.au/): AI assistants for Adelaide businesses.
-- [Product](https://arcforge.au/product): Tools, access, hosting, updates and support.
 - [Adelaide Hills](https://arcforge.au/adelaide-hills): Example of checking a gate measurement and using the owner’s rates to draft a fencing quote.
 - [Get access](https://arcforge.au/access) — Request early access to OpenClaw or request one email when public sign-up opens.
 - [Company](https://arcforge.au/company): The practical tech company. Arc Forge is built to make powerful tech actually usable. Principles and founder on the page.
