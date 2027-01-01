@@ -870,15 +870,39 @@ body:has(#booking[open]){overflow:hidden}
  .af-drawer .af-settings{font-size:13px}
 }
 
+.af-drawer .af-dismiss {
+  position: absolute;
+  right: calc(var(--x) - 46px);
+  top: 50%;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  width: 44px;
+  padding: 0;
+  font: 22px/1 sans-serif;
+  border-radius: 0;
+}
+@media (max-width: 800px) {
+  .af-drawer .af-dismiss { right: calc(var(--gutter) - 12px); top: calc(var(--y) + 27px); }
+  .af-drawer .af-settings { margin-right: 34px; }
+}
+@media (min-width: 651px) and (max-width: 800px) {
+  .af-drawer .af-dismiss { top: 50%; }
+  .af-drawer .af-settings { margin-right: 0; }
+  .af-drawer .af-actions { margin-right: 34px; }
+}
+@media (max-width: 350px) {
+  .af-drawer h2 { font-size: 14px; }
+  .af-drawer .af-settings { font-size: 12px; }
+}
 .af-drawer [role="status"] { flex-basis: 100%; margin: 0; }
-body:has(.af-drawer) { padding-bottom: var(--af-drawer-space, 0px); }
 html:has(.af-drawer) { scroll-padding-bottom: var(--af-drawer-space, 0px); }
 @media (prefers-reduced-motion: no-preference) {
   .af-drawer { animation: af-slide-up 300ms cubic-bezier(.22, 1, .36, 1) backwards; }
   @keyframes af-slide-up { from { transform: translateY(calc(100% + 8px)); } }
 }
 @media (max-height: 450px), (max-width: 300px) {
-  .af-drawer { position: relative; inset: auto; margin: 0; animation: none; }
+  .af-drawer { max-height: 75dvh; overflow-y: auto; animation: none; }
 }
 body:has(form :is(input,textarea,select):focus) .af-drawer { visibility: hidden; }
 
@@ -976,13 +1000,10 @@ body:has(form :is(input,textarea,select):focus) .af-drawer { visibility: hidden;
     background: radial-gradient(ellipse 60% 35% at 50% 25%, #4b291c, transparent), #121314;
   }
   .home-intro .oc-shell {
-    /* Only reserve the measured height of an open privacy bar. */
-    --drawer: var(--af-drawer-space, 0px);
-    --room: calc(100svh - var(--drawer));
     display: flex;
     flex-direction: column;
     gap: clamp(16px, 3svh, 28px);
-    padding-block: 20px calc(32px + var(--drawer));
+    padding-block: 20px 32px;
   }
   .home-copy { text-align: center; position: relative; padding: 0; }
   .home-intro h1 { font-size: min(10.1vw, 6svh); line-height: 1.08; }
@@ -993,23 +1014,14 @@ body:has(form :is(input,textarea,select):focus) .af-drawer { visibility: hidden;
   }
   .home-intro #call-details { margin: 12px auto 0; }
   .home-portrait {
-    height: clamp(92px, calc(var(--room) - 520px), min(64vw, 320px));
+    height: clamp(92px, calc(100svh - 520px), min(64vw, 320px));
     width: 100%;
     overflow: hidden;
     mask-image: linear-gradient(black 73%, transparent);
   }
   .home-portrait img { top: 0; bottom: auto; height: 174%; }
 }
-@media (max-width: 759px) and (max-height: 720px) {
-  .home-page:has(.af-drawer:not([hidden])) .home-intro .oc-shell { gap: 14px; padding-top: 12px; }
-  .home-page:has(.af-drawer:not([hidden])) .home-portrait { height: clamp(60px, calc(100svh - 580px), 140px); }
-  .home-page:has(.af-drawer:not([hidden])) .home-intro p { margin-block: 16px; }
-  .home-page:has(.af-drawer:not([hidden])) .home-intro #call { min-height: 48px; }
-  .home-page:has(.af-drawer:not([hidden])) .home-intro #call-details { margin-top: 8px; }
-}
-@media (max-width: 759px) and (min-height: 451px) and (max-height: 610px) {
-  .home-page:has(.af-drawer:not([hidden])) .home-portrait { display: none; }
-}
+
 
 .access-page { padding-block: clamp(42px, 7vw, 90px); }
 .access-page h1 { font-size: clamp(36px, 5vw, 70px); line-height: 1.04; letter-spacing: -.045em; margin: 14px 0 36px; }
