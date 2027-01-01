@@ -13,6 +13,7 @@ Usage:
 
 import argparse
 import fcntl
+import legal_release
 import hashlib
 import json
 import os
@@ -99,8 +100,33 @@ def expand_includes(text: str, stack: tuple[str, ...] = ()) -> str:
 LEGAL_ROUTES = {"privacy", "terms", "legal/dpa", "legal/use", "legal/subprocessors", "legal/choices"}
 
 
+def legal_pdfs(documents):
+    editions = json.loads(Path("generated/editions.json").read_bytes())
+    if set(editions) != LEGAL_ROUTES:
+        raise ValueError("Unexpected legal history")
+    files = {}
+    for route, rows in editions.items():
+        expected = []
+        for row in rows:
+            version = row["version"]
+            if not re.fullmatch(r"[0-9]+[.][0-9]+|original", version):
+                raise ValueError(version)
+            name = route.split("/")[-1] + "-" + version + ".pdf"
+            if name != row["file"] or name in files:
+                raise ValueError(name)
+            raw = (Path("generated/pdf") / name).read_bytes()
+            if not raw.startswith(b"%PDF-") or hashlib.sha256(raw).hexdigest() != row["pdf"]:
+                raise ValueError(f"Unexpected PDF for {route}")
+            files[name] = raw
+            expected.append(name)
+        links = re.findall(r'href="/legal/versions/([^"]+)" download', documents[route + ".html"])
+        if not expected or links != [expected[0], *expected]:
+            raise ValueError(f"Incorrect download or version history for {route}")
+    return files
+
+
 def legal_documents():
-    """Verify the export from arcforgelabs/business/legal/public before replacing dist."""
+    """Verify the export from arcforgelabs/legal before replacing dist."""
     release = json.loads(Path("legal-release.json").read_bytes())
     if release["schema"] != 1 or set(release["documents"]) != LEGAL_ROUTES:
         raise ValueError("Invalid legal release")
@@ -108,7 +134,7 @@ def legal_documents():
     for route, digest in release["documents"].items():
         raw = Path(f"generated/legal/{route}.html").read_bytes()
         if hashlib.sha256(raw).hexdigest() != digest:
-            raise ValueError(f"Unexpected wording for {route}. Export again from arcforgelabs/business/legal/public.")
+            raise ValueError(f"Unexpected wording for {route}. Export again from arcforgelabs/legal.")
         documents[route + ".html"] = raw.decode("utf-8")
     return documents
 
@@ -272,7 +298,9 @@ def acquire_build_lock():
 
 
 def run_build(*, minify: bool = False, no_css: bool = False) -> None:
+    legal_release.verify()
     documents = legal_documents()
+    pdfs = legal_pdfs(documents)
     saved_css = None
     if no_css and os.path.isfile(CSS_OUTPUT):
         with open(CSS_OUTPUT, "rb") as f:
@@ -281,6 +309,11 @@ def run_build(*, minify: bool = False, no_css: bool = False) -> None:
     if os.path.isdir(DIST_DIR):
         shutil.rmtree(DIST_DIR)
     os.makedirs(os.path.join(DIST_DIR, "assets"))
+
+    archive = Path(DIST_DIR) / "legal/versions"
+    archive.mkdir(parents=True)
+    for name, raw in pdfs.items():
+        (archive / name).write_bytes(raw)
 
     # HTML
     print("Building pages...")

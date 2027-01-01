@@ -49,7 +49,7 @@
                         var pkg = params.get('package');
                         if (offer) document.getElementById('form-offer').value = offer;
                         if (pkg) document.getElementById('form-package').value = pkg;
-                        document.getElementById('form-source-path').value = window.location.pathname + window.location.search;
+                        document.getElementById('form-source-path').value = window.location.pathname;
                         var topicByParam = { sales: 'Sales', openclaw: 'Sales', agents: 'Sales', business: 'Sales', support: 'Support', other: 'Other' };
                         var topic = topicByParam[(params.get('topic') || '').toLowerCase()];
                         if (!topic && offer) topic = 'Sales';
@@ -64,9 +64,9 @@
                             err.classList.add('hidden');
                             var data = {};
                             new FormData(form).forEach(function (value, key) { data[key] = value; });
-                            ['utm_source', 'utm_medium', 'utm_campaign', 'ref'].forEach(function (k) { if (params.get(k)) data[k] = params.get(k); });
+
                             btn.disabled = true;
-                            fetch('/enquiry', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+                            fetch('/enquiry', { method: 'POST', headers: window.arcForgeFormHeaders?.(data) || { 'Content-Type': 'application/json' }, referrerPolicy: 'origin', body: JSON.stringify(data) })
                                 .then(function (res) {
                                     if (!res.ok) throw new Error(res.status);
                                     ok.classList.remove('hidden');

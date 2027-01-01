@@ -1,242 +1,158 @@
 (function () {
   "use strict";
+  const preferenceStore = "arcforge_privacy_v1";
+  const revision = "2027.1.1";
+  const gpc = () => navigator.globalPrivacyControl === true;
+  const off = { analytics: false, marketing: false };
+  const fields = ["utm_source", "utm_medium", "utm_campaign", "ref"];
+  const sw = document.querySelector("[data-privacy-switch]");
+  const status = document.querySelector("[data-privacy-status]");
+  const panel = document.createElement("section");
+  panel.setAttribute("aria-label", "Privacy choices");
+  panel.className = "af-privacy";
+  panel.innerHTML = `
+    <strong>Privacy choices</strong>
+    <p>Optional settings start off. You can use the site either way. We keep your choice for 180 days in this browser. If you opt in, we also save a random code and your settings for 180 days. We remove expired codes during daily cleanup.</p>
+    <label><input type="checkbox" name="analytics"> Analytics · Count visits to our main pages.</label>
+    <label><input type="checkbox" name="marketing"> Marketing · Save the campaign that brought you here with your form submission.</label>
+    <p>These choices do not sign you up for emails. <a href="/privacy">Privacy policy</a></p>
+    <div><button type="button" data-pick="no">Reject all</button><button type="button" data-pick="yes">Accept all</button><button type="button" data-pick="custom">Save choices</button></div>
+    <p role="status"></p>`;
+  const analytics = panel.querySelector('[name="analytics"]');
+  const marketing = panel.querySelector('[name="marketing"]');
+  const message = panel.querySelector('[role="status"]');
+  if (sw) sw.parentElement.after(panel);
+  else (document.querySelector("footer") || document.body).prepend(panel);
 
-  /* Your privacy choices (/legal/choices): an opt-out or a Global Privacy Control signal stops all tracking. */
-  function trackingOff() {
-    if (window.ARC_FORGE_TRACKING_OFF === true || navigator.globalPrivacyControl === true) {
-      return true;
-    }
+  // Only this browser's current, unexpired choice can enable optional data.
+  function saved() {
     try {
-      return window.localStorage.getItem("arcforge_tracking") === "off";
-    } catch (error) {
-      return false;
-    }
+      const value = JSON.parse(localStorage.getItem(preferenceStore));
+      if (value?.revision === revision && value.expires > Date.now()) return value;
+      if (value) localStorage.removeItem(preferenceStore);
+      if (localStorage.getItem("arcforge_tracking") === "off") return off;
+    } catch { return off; }
+    return null;
   }
-
-  if (trackingOff()) {
-    window.arcForgeTrack = window.arcForgeTrackStandard = function () {};
-    window.arcForgeTrackingReady = false;
-    return;
+  let blocked = false;
+  function active() {
+    if (blocked) return off;
+    const value = saved();
+    return !gpc() && value?.id && !value.pending ? value : off;
   }
-
-  var script = document.currentScript;
-  var pixelId = (script && script.getAttribute("data-meta-pixel-id") || window.ARC_FORGE_META_PIXEL_ID || "").trim();
-  var hasMetaPixel = /^[0-9]{6,}$/.test(pixelId);
-  var attributionKeys = [
-    "utm_source",
-    "utm_medium",
-    "utm_campaign",
-    "utm_content",
-    "utm_term",
-    "fbclid",
-    "gclid",
-    "msclkid"
-  ];
-
-  function pageContext() {
-    return {
-      page_path: window.location.pathname,
-      page_title: document.title,
-      hostname: window.location.hostname
-    };
-  }
-
-  function loadMetaPixel(id) {
-    if (!id || window.fbq) {
-      return;
-    }
-
-    /* Meta Pixel bootstrap, kept in one site-owned file so campaign events stay consistent. */
-    !function (f, b, e, v, n, t, s) {
-      if (f.fbq) return;
-      n = f.fbq = function () {
-        n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
-      };
-      if (!f._fbq) f._fbq = n;
-      n.push = n;
-      n.loaded = true;
-      n.version = "2.0";
-      n.queue = [];
-      t = b.createElement(e);
-      t.async = true;
-      t.src = v;
-      s = b.getElementsByTagName(e)[0];
-      s.parentNode.insertBefore(t, s);
-    }(window, document, "script", "https://connect.facebook.net/en_US/fbevents.js");
-
-    window.fbq("init", id);
-    window.fbq("track", "PageView");
-  }
-
-  function track(eventName, params) {
-    var payload = Object.assign({}, pageContext(), params || {});
-
-    window.dispatchEvent(new CustomEvent("arcforge:track", {
-      detail: {
-        event: eventName,
-        params: payload
+  function clearCampaign() {
+    try {
+      for (const k of [...fields, "utm_term", "utm_content", "fbclid", "gclid", "msclkid", "campaign"]) {
+        sessionStorage.removeItem("arcforge_" + k);
       }
-    }));
-
-    if (window.fbq) {
-      window.fbq("trackCustom", eventName, payload);
+    } catch { /* No storage means no attribution. */ }
+  }
+  function display() {
+    const current = active();
+    analytics.checked = !!current.analytics;
+    marketing.checked = !!current.marketing;
+    if (sw) {
+      sw.setAttribute("aria-checked", String(marketing.checked));
+      sw.disabled = gpc();
+    }
+    if (!current.marketing) clearCampaign();
+    panel.hidden = !sw && ((!!saved() && !saved()?.pending && !blocked) || gpc());
+    if (gpc()) {
+      for (const input of panel.querySelectorAll("input,button")) input.disabled = true;
+      message.textContent = "Your browser sends Global Privacy Control. Both settings are off.";
     }
   }
-
-  function trackStandard(eventName, params) {
-    var payload = Object.assign({}, pageContext(), params || {});
-
-    window.dispatchEvent(new CustomEvent("arcforge:track", {
-      detail: {
-        event: eventName,
-        params: payload
-      }
-    }));
-
-    if (window.fbq) {
-      window.fbq("track", eventName, payload);
-    }
-  }
-
-  function currentAttribution() {
-    var source = new URLSearchParams(window.location.search);
-    var values = {};
-
-    attributionKeys.forEach(function (key) {
-      var value = source.get(key);
-      if (value) {
-        values[key] = value;
-        try {
-          window.sessionStorage.setItem("arcforge_" + key, value);
-        } catch (error) {
-          // Ignore unavailable storage; query-string attribution still works.
-        }
-      }
+  async function post(path, body) {
+    const result = await fetch(path, {
+      method: "POST", credentials: "omit", referrerPolicy: "origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...body, revision })
     });
-
-    attributionKeys.forEach(function (key) {
-      if (values[key]) {
-        return;
+    if (!result.ok) throw Object.assign(new Error("Choice unavailable"), { status: result.status });
+    return result.json();
+  }
+  function campaign(current) {
+    if (!current.marketing) return {};
+    try {
+      const params = new URLSearchParams(location.search);
+      const values = {};
+      for (const name of fields) {
+        const value = params.get(name);
+        if (value && /^[A-Za-z0-9_-]{1,64}$/.test(value)) values[name] = value;
       }
+      if (Object.keys(values).length) {
+        sessionStorage.setItem("arcforge_campaign", JSON.stringify({ id: current.id, values }));
+      }
+      const item = JSON.parse(sessionStorage.getItem("arcforge_campaign"));
+      return item?.id === current.id ? item.values : {};
+    } catch { return {}; }
+  }
+  window.arcForgeFormHeaders = function (data) {
+    const current = active();
+    const headers = { "Content-Type": "application/json" };
+    if (current.marketing) {
+      Object.assign(data, campaign(current));
+      headers["X-Arc-Choice"] = current.id;
+    }
+    return headers;
+  };
+  let counted = false;
+  function visit() {
+    const current = active();
+    campaign(current);
+    if (current.analytics && !counted) {
+      counted = true;
+      post("/privacy/view", { id: current.id, path: location.pathname }).catch(() => {});
+    }
+  }
+  let saving = false;
+  async function save(a, m) {
+    if (saving || gpc()) return;
+    saving = true;
+    blocked = true;
+    const prior = saved();
+    const id = prior?.id;
+    const expires = Date.now() + 180 * 86400000;
+    const pending = JSON.stringify({ ...off, revision, expires, id, pending: true });
+    try {
+      localStorage.setItem(preferenceStore, pending);
+      localStorage.removeItem("arcforge_tracking");
+      if (!m) clearCampaign();
+      const result = !a && !m && !id ? { ...off, expires, revision } :
+        await post("/privacy/choices", { id, analytics: a, marketing: m });
+      if (localStorage.getItem(preferenceStore) !== pending) return;
+      if ((a || m) && (!result.id || result.revision !== revision)) throw new Error();
+      localStorage.setItem(preferenceStore, JSON.stringify(result));
+      blocked = false;
+      message.textContent = "Your choices are saved.";
+      display();
+      visit();
+    } catch (error) {
       try {
-        var stored = window.sessionStorage.getItem("arcforge_" + key);
-        if (stored) {
-          values[key] = stored;
-        }
-      } catch (error) {
-        // Ignore unavailable storage.
-      }
-    });
-
-    return values;
-  }
-
-  function withAttribution(url) {
-    var values = currentAttribution();
-    if (!Object.keys(values).length) {
-      return url;
-    }
-
-    try {
-      var target = new URL(url, window.location.href);
-      Object.keys(values).forEach(function (key) {
-        if (!target.searchParams.has(key)) {
-          target.searchParams.set(key, values[key]);
-        }
-      });
-      if (!target.searchParams.has("referrer_path")) {
-        target.searchParams.set("referrer_path", window.location.pathname);
-      }
-      return target.toString();
-    } catch (error) {
-      return url;
+        if (error.status === 409 && localStorage.getItem(preferenceStore) === pending) localStorage.removeItem(preferenceStore);
+        else if (localStorage.getItem(preferenceStore) !== pending && saved()?.id === id) localStorage.removeItem(preferenceStore);
+      } catch { /* This page remains blocked when browser storage is unavailable. */ }
+      display();
+      panel.hidden = false;
+      message.textContent = "Optional tracking is off on this page. We could not save your changes. Please try again.";
+    } finally {
+      if (status) status.textContent = message.textContent;
+      saving = false;
     }
   }
-
-  function preserveAttribution() {
-    document.querySelectorAll('a[href*="agents.arcforge.au"], a[href^="/#"], a[href^="/agents"], a[href^="/message"]').forEach(function (link) {
-      link.href = withAttribution(link.getAttribute("href"));
-    });
-
-    document.querySelectorAll('form').forEach(function (form) {
-      var attrs = currentAttribution();
-      Object.keys(attrs).forEach(function (key) {
-        if (form.querySelector('input[name="' + key + '"]')) {
-          return;
-        }
-        var input = document.createElement("input");
-        input.type = "hidden";
-        input.name = key;
-        input.value = attrs[key];
-        form.appendChild(input);
-      });
-      if (!form.querySelector('input[name="referrer_path"]')) {
-        var referrer = document.createElement("input");
-        referrer.type = "hidden";
-        referrer.name = "referrer_path";
-        referrer.value = window.location.pathname;
-        form.appendChild(referrer);
-      }
+  for (const button of panel.querySelectorAll("[data-pick]")) {
+    button.addEventListener("click", () => {
+      const mode = button.dataset.pick;
+      if (mode === "custom") save(analytics.checked, marketing.checked);
+      else save(mode === "yes", mode === "yes");
     });
   }
-
-  function bindEvents() {
-    document.addEventListener("click", function (event) {
-      var link = event.target.closest && event.target.closest("a[href]");
-      if (!link) {
-        return;
-      }
-
-      var href = link.getAttribute("href") || "";
-      var absoluteHref = link.href || href;
-
-      if (href.indexOf("/message") === 0) {
-        track("AgentSetupQuoteClick", {
-          link_text: (link.textContent || "").trim(),
-          destination_url: absoluteHref
-        });
-      }
-    }, { capture: true });
-
-    document.addEventListener("submit", function (event) {
-      var form = event.target;
-      if (!form || !form.matches || !form.matches("form")) {
-        return;
-      }
-
-      var topic = form.querySelector('[name="topic"]');
-      var offer = form.querySelector('[name="offer"]');
-      var sourcePath = form.querySelector('[name="source_path"]');
-
-      track("MessageFormSubmit", {
-        topic: topic && topic.value,
-        offer: offer && offer.value,
-        source_path: sourcePath && sourcePath.value
-      });
-      trackStandard("Lead", {
-        content_name: "Arc Forge message form",
-        content_category: "Agent setup enquiry",
-        topic: topic && topic.value,
-        offer: offer && offer.value
-      });
-    }, { capture: true });
-  }
-
-  if (hasMetaPixel) {
-    loadMetaPixel(pixelId);
-  }
-  window.arcForgeTrack = track;
-  window.arcForgeTrackStandard = trackStandard;
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", function () {
-      preserveAttribution();
-      bindEvents();
-    });
-  } else {
-    preserveAttribution();
-    bindEvents();
-  }
-
-  window.arcForgeTrackingReady = hasMetaPixel;
+  sw?.addEventListener("click", () => save(active().analytics, !active().marketing));
+  window.addEventListener("storage", (event) => {
+    if (event.key === preferenceStore && !saving) blocked = false;
+    display();
+  });
+  window.addEventListener("pageshow", display);
+  display();
+  visit();
 })();

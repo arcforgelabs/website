@@ -190,7 +190,7 @@
 
     <footer class="oc-footer oc-footer--landing">
         <div class="oc-shell oc-footer-fine">
-            <span>&copy; 2026 Arc Forge Labs · ABN 66 913 411 628 · <a href="mailto:hello@arcforge.au">hello@arcforge.au</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/legal">Legal</a></span>
+            <span>&copy; 2026 Arc Forge Labs · ABN 66 913 411 628 · <a href="mailto:hello@arcforge.au">hello@arcforge.au</a> · <a href="/privacy">Privacy</a> · <a href="/legal/choices">Your privacy choices</a> · <a href="/terms">Terms</a> · <a href="/legal">Legal</a></span>
             <span>Your agents run on OpenClaw, an independent open-source project. Arc Forge is not affiliated with it.</span>
         </div>
     </footer>
@@ -231,9 +231,8 @@
     (function () {
         var form = document.querySelector('[data-setup-form]');
         if (!form) return;
-        var params = new URLSearchParams(window.location.search);
         form.elements._timestamp.value = Date.now().toString();
-        form.elements.source_path.value = window.location.pathname + window.location.search;
+        form.elements.source_path.value = window.location.pathname;
 
         var steps = form.querySelectorAll('[data-step]');
         var stepLabel = form.querySelector('[data-step-label]');
@@ -269,9 +268,9 @@
             err.classList.add('hidden');
             var data = {};
             new FormData(form).forEach(function (value, key) { data[key] = value; });
-            ['utm_source', 'utm_medium', 'utm_campaign', 'ref'].forEach(function (k) { if (params.get(k)) data[k] = params.get(k); });
+
             btn.disabled = true;
-            fetch('/enquiry', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+            fetch('/enquiry', { method: 'POST', headers: window.arcForgeFormHeaders?.(data) || { 'Content-Type': 'application/json' }, referrerPolicy: 'origin', body: JSON.stringify(data) })
                 .then(function (res) {
                     if (!res.ok) throw new Error(res.status);
                     form.classList.add('hidden');

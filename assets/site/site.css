@@ -1,3 +1,6 @@
+/* Fontsource variable fonts 6.0.2, SIL OFL 1.1. Licences are beside the files. */
+@font-face { font-family: "Geist"; src: url("/assets/site/fonts/geist-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("/assets/site/fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
 /* Arcforge Petch: our cut of Chakra Petch (SIL OFL 1.1, fonts/ArcforgePetch-OFL.txt),
    corners re-cut to 57 degrees to match the F bars of the logo. Price numbers only. */
 @font-face { font-family: "Arcforge Petch"; src: url("/assets/site/fonts/ArcforgePetch-SemiBold.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
@@ -91,6 +94,10 @@ body[data-current-menu="contact"] .oc-nav-link[data-menu="contact"] { color: var
 .oc-hero-art { position: relative; height: clamp(420px, 40vw, 620px); min-width: 0; border-radius: var(--radius-xl); overflow: hidden; }
 .oc-page-hero { border-bottom: 1px solid var(--border); background: var(--bg-accent); padding-block: 88px 72px; }
 .oc-page-hero .oc-shell { display: flex; flex-direction: column; gap: 18px; }
+.oc-editions { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px 24px; }
+.oc-editions summary { cursor: pointer; font-weight: 550; padding-block: 12px; }
+.oc-editions ul { list-style: none; margin: 0; padding: 0; }
+.oc-editions li a { display: inline-block; padding-block: 9px; text-decoration: underline; text-underline-offset: 4px; }
 .oc-page-hero h1 { font-size: clamp(40px, 4.8vw, 64px); letter-spacing: -.04em; max-width: 14em; }
 
 /* Sections */
@@ -656,7 +663,7 @@ html { scroll-behavior: smooth; }
 .bench:not(.done) .after,.bench.done .before{display:none}
 .done .gate{stroke-dasharray:none;fill:#ff553044}
 .go{grid-area:go;display:flex;gap:18px;align-items:center;flex-wrap:wrap;justify-content:center}
-.go a:last-child{color:#eae8e3;text-decoration:underline;text-underline-offset:4px;font-size:14px}
+
 .go .oc-button{width:100%;font-weight:650;font-size:16px}
 @media(max-width:759px){
 .city h1 em br{display:none}.city h1 em{word-spacing:0}.city h1{font-size:clamp(33px,9.9vw,54px)}
@@ -676,7 +683,7 @@ html { scroll-behavior: smooth; }
 .bench h1{font-size:clamp(44px,5vw,76px);margin:20px 0 0}
 .bench em{display:block}
 .bench .go{flex-direction:column;gap:10px;align-items:flex-start}
-.bench .go p{margin:0;font:450 14px Geist,sans-serif;color:#ddd}
+
 .bench .go .oc-button{min-width:235px;min-height:52px}
 .bench .try{align-self:stretch;min-height:46px;border:1px solid #ff5530;padding:8px 14px;border-radius:8px;background:#241814;color:#ff8467;margin-top:14px}
 .bench .try:hover,.bench .try:focus-visible{background:#442318;color:#fff}
@@ -721,3 +728,32 @@ body:has(#booking[open]){overflow:hidden}
 #cal-box{min-height:410px;width:100%;overflow:auto}
 #cal-box p{padding:16px;color:#eee}
 @media(max-width:520px){#booking{width:100vw;max-height:100dvh;border:0;border-radius:0}.booking-links,.booking-head{padding-inline:12px}}
+/* Privacy choices stay in the page flow so they never cover a form. */
+.af-privacy {
+  max-width: 42rem;
+  margin: 1.5rem auto;
+  padding: 1.25rem;
+  background: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  font-size: .9375rem;
+  line-height: 1.5;
+}
+.af-privacy[hidden] { display: none; }
+.af-privacy strong { font-size: 1.125rem; }
+.af-privacy label { display: flex; gap: .625rem; align-items: baseline; padding: .375rem 0; }
+.af-privacy input { accent-color: var(--accent); }
+.af-privacy div { display: flex; flex-wrap: wrap; gap: .5rem; }
+.af-privacy button {
+  flex: 1 0 auto;
+  padding: .65rem .8rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text-strong);
+  background: var(--bg);
+  font: inherit;
+  cursor: pointer;
+}
+.af-privacy button:hover, .af-privacy button:focus-visible { border-color: var(--accent); }
+.af-privacy [role="status"]:empty { display: none; }
