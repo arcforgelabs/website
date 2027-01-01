@@ -1,9 +1,12 @@
 # Arc Forge
 
-> Arc Forge supplies OpenClaw agent infrastructure for Australian businesses: your AI business infrastructure. A basic OpenClaw setup is the way in; OpenClaw Enterprise on Kubernetes is where it goes. Pricing is worked out per business (no public tiers or self-serve plans); start at https://arcforge.au/message?topic=sales. Bring your own model subscription. Australian-owned.
+> Arc Forge sets up and manages AI assistants for Australian businesses. Samuel Rodda runs Arc Forge in Adelaide. Service is online.
 
 ## Public pages
-- [Home](https://arcforge.au/): OpenClaw agent infrastructure. What we do (setup, infrastructure, updates, support), how it works (basic setup, then OpenClaw Enterprise), pricing (let's talk) and FAQ.
+- [Home](https://arcforge.au/): AI assistants for Adelaide businesses.
+- [Product](https://arcforge.au/product): Tools, access, hosting, updates and support.
+- [Adelaide Hills](https://arcforge.au/adelaide-hills): Example of checking a gate measurement and using the owner’s rates to draft a fencing quote.
+- [Pricing](https://arcforge.au/pricing): Current plans, availability and included usage.
 - [Company](https://arcforge.au/company): The practical tech company. Arc Forge is built to make powerful tech actually usable. Principles and founder on the page.
 - [Contact](https://arcforge.au/contact): Sales ("Let's talk") and support contact paths.
 - [Message](https://arcforge.au/message): Enquiry form with topics Sales, Support, and Other. Use query params such as `?topic=support` or `?topic=sales` for routing.
@@ -15,14 +18,8 @@
 ## Positioning
 - Australian business: Arc Forge Labs (Samuel Rodda), ABN 66 913 411 628.
 - Company identity (canonical on `/company`): The practical tech company. Arc Forge is built to make powerful tech actually usable.
-- One offer: OpenClaw agent infrastructure. A business runs its own team of OpenClaw agents; Arc Forge supplies and runs the infrastructure they run on. Not a shared chatbot.
-- No public price list, self-serve plans, free trial or single-user tier. Start a conversation through `/message?topic=sales` or hello@arcforge.au.
-- OpenClaw is an independent open-source project (https://openclaw.ai). Arc Forge is not affiliated with it; we set it up and run it for businesses.
-
-## Services (by channel)
-- Basic OpenClaw setup for a business (the way in)
-- OpenClaw Enterprise on Kubernetes, set up and run (the destination)
-- Updates and support for the OpenClaw installs we run
+- Arc Forge manages hosting and updates. Team and Enterprise include a dedicated server. Check the pricing page for plan differences.
+- OpenClaw is an independent open-source project (https://openclaw.ai). Arc Forge is not affiliated with it.
 
 ## Retired URLs (not deployed — do not cite)
 - `/website`, `/business`, `/software`, `/enterprise`, `/welcome`, `/status`
