@@ -47,7 +47,6 @@ MENU_BY_PAGE = {
     "developer.html": "developer",
     "news.html": "news",
     "contact.html": "contact",
-    "message.html": "contact",
 }
 
 

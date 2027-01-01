@@ -19,7 +19,7 @@ if [ ! -d "$DIST" ]; then
     exit 1
 fi
 
-PAGES="404 index media adelaide-hills access setup contact message legal privacy terms legal/use legal/dpa legal/subprocessors legal/choices login company"
+PAGES="404 index media adelaide-hills access setup contact legal privacy terms legal/use legal/dpa legal/subprocessors legal/choices login company"
 REMOVED_PAGES="welcome software business website agents-matrix variant-a variant-b variant-c websites developer field news agents openclaw/hosting openclaw/pricing work/index work/gulfview-dental work/mara-ellison-legal work/alder-quay-legal"
 
 for page in $PAGES; do
@@ -109,7 +109,7 @@ echo ""
 echo "[Site]"
 
 # The site pages share the OpenClaw-styled head, header and footer partials.
-SITE_PAGES="index adelaide-hills access company contact message login 404 legal terms privacy legal/use legal/dpa legal/subprocessors legal/choices"
+SITE_PAGES="index adelaide-hills access company contact login 404 legal terms privacy legal/use legal/dpa legal/subprocessors legal/choices"
 
 for partial in site-head.html site-header.html site-footer.html site-enquiry-form.html; do
     if [ -f "src/partials/$partial" ]; then
@@ -291,7 +291,7 @@ done
 # Customer copy sells the result, not the tool: no third-party agent product name on the main pages.
 # Code values stay (the form intake reads offer=openclaw); comments are not copy.
 if grep -i 'openclaw' src/partials/site-header.html src/partials/site-footer.html "$DIST/index.html" \
-    "$DIST/company.html" "$DIST/contact.html" "$DIST/message.html" | grep -vE 'offer=openclaw|value="openclaw"|topicByParam|<!--' | grep -q .; then
+    "$DIST/company.html" "$DIST/contact.html" | grep -vE 'offer=openclaw|value="openclaw"|topicByParam|<!--' | grep -q .; then
     fail "Outside /access, main pages should not name the agent product"
 else
     pass "Outside /access, main pages do not name the agent product"
@@ -354,7 +354,7 @@ else
     pass "No advertising pixels"
 fi
 
-for page in access setup message; do
+for page in access setup contact; do
     if grep -Fq 'arcForgeFormHeaders' "$DIST/$page.html" && ! grep -Fq 'window.location.pathname + window.location.search' "$DIST/$page.html"; then
         pass "$page sends only permitted campaign fields"
     else
@@ -561,8 +561,21 @@ fi
 
 echo ""
 echo "[Contact Forms]"
+if grep -Fq 'href="tel:+61468137133"' "$DIST/contact.html" && grep -Fq '0468 137 133' "$DIST/contact.html"; then
+    pass "Contact offers the Chatwoot Voice line"
+else
+    fail "Contact phone link or number missing"
+fi
 
-for page in message; do
+if [ ! -e "$DIST/message.html" ] && ! grep -REq 'href="/message|au/message<' "$DIST" --include='*.html' --include='sitemap.xml'; then
+    pass "Contact is the only enquiry page"
+else
+    fail "Duplicate message page or link"
+fi
+for path in /message /message/ /message.html; do
+    grep -Fxq "$path /contact 301" "$DIST/_redirects" && pass "$path redirects to Contact" || fail "Missing redirect for $path"
+done
+for page in contact; do
     if grep -q 'action="/enquiry"' "$DIST/$page.html" && grep -q 'data-enquiry-form' "$DIST/$page.html" && grep -q "fetch('/enquiry'" "$DIST/$page.html"; then
         pass "$page form posts to /enquiry"
     else
@@ -599,7 +612,7 @@ else
     fail "Sitemap missing https://arcforge.au/"
 fi
 
-for loc in "https://arcforge.au/company" "https://arcforge.au/contact" "https://arcforge.au/message" "https://arcforge.au/legal"; do
+for loc in "https://arcforge.au/company" "https://arcforge.au/contact" "https://arcforge.au/legal"; do
     if grep -q "$loc" "$DIST/sitemap.xml"; then
         pass "Sitemap contains $loc"
     else
