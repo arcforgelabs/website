@@ -757,3 +757,14 @@ body:has(#booking[open]){overflow:hidden}
 }
 .af-privacy button:hover, .af-privacy button:focus-visible { border-color: var(--accent); }
 .af-privacy [role="status"]:empty { display: none; }
+
+/* Keep the fixed grid above the soft edges that shade the pointer glow. */
+.bench:after{z-index:-3}
+.bench :is(.kicker,h1,.job figcaption,.job p){position:relative}
+.bench :is(.kicker,h1,.job p){width:fit-content;max-width:100%}
+.bench :is(.kicker,h1,.job figcaption,.job p):after,.bench .job:before{
+ content:"";position:absolute;z-index:-2;pointer-events:none;
+ inset:-5px -10px;background:#121314;opacity:.78;filter:blur(9px);
+}
+.bench h1:after{inset:-4px -14px;filter:blur(14px);opacity:.72}
+.bench .job:before{inset:16% 4% 14%;border-radius:30%;filter:blur(23px);opacity:.52}
